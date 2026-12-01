@@ -1,0 +1,13 @@
+# Warehouse planner (3D)
+
+One self-contained HTML file (`index.html`) for planning the 77.92 × 39.66 m warehouse.
+Open it in any browser with internet access (three.js r147 loads from jsDelivr).
+
+- Add racks, shelving, pallets, boxes, containers, cabins, tanks, partitions, floor zones, a forklift or a custom box by exact length, width and height (metres or centimetres).
+- Position is the item's corner: X from the D1 end wall, Y from the doors wall. Leave X/Y empty to drop it into the nearest free spot.
+- Repeat rows (along length, along width, stacked) with a set gap.
+- Warnings for overlaps with columns, existing stock, other items, and for items on aisles or outside the walls. Free distance to the nearest wall or object on all four sides.
+- 3D and plan (top) views, a measuring tool, undo/redo, keyboard nudging (arrows, Shift, R, Delete).
+- The draft saves in the browser automatically; export/import JSON to move a plan between devices.
+
+The warehouse geometry comes from the earlier "Warehouse 3D Model" scene data and is embedded in the page.

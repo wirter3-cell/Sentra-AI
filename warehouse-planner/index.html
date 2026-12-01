@@ -1,0 +1,1283 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>مخطط المستودع 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for planning a real warehouse floor
+   IDEA a site planner's CAD sheet: concrete floor, safety-yellow markings, dimension lines on every piece
+   PICTURE the live 3D warehouse itself, filling the screen, with the selected item's measurements drawn on it
+   COLOUR concrete grey ground, charcoal ink, safety yellow #ffc400 for actions, signal orange #ff5a1f for selection
+   TYPE IBM Plex Sans Arabic throughout, tabular figures for every measurement
+   LAYOUT laptop: 3D view fills the screen, 360px panel on the right; phone: view on top, panel as a bottom sheet */
+:root{--bg:#e6e8e9;--scene:#d3d9dd;--panel:#ffffff;--ink:#1b2024;--muted:#56626a;--line:#d2d7db;--soft:#f1f3f4;--act:#ffc400;--act-ink:#161616;--sel:#ff5a1f;--bad:#c62828;--warn:#8f5200;--focus:#1f5fa8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111417;--scene:#1a1f23;--panel:#1b2025;--ink:#e8ecef;--muted:#9eaab3;--line:#343c43;--soft:#242a30;--bad:#ff7a7a;--warn:#ffb74d;--focus:#7fb2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111417;--scene:#1a1f23;--panel:#1b2025;--ink:#e8ecef;--muted:#9eaab3;--line:#343c43;--soft:#242a30;--bad:#ff7a7a;--warn:#ffb74d;--focus:#7fb2ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#app{display:grid;grid-template-columns:360px minmax(0,1fr);height:100%}
+#panel{background:var(--panel);border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain;padding:0 16px 28px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+#view{position:relative;min-height:0;overflow:hidden;background:var(--scene)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:sticky;top:0;z-index:3;background:var(--panel);padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+.ph p{margin:4px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+h3{font-size:14px;margin:18px 0 8px;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px -16px 0;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 2px 8px;font-size:14px;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--act)}
+.tabs b{font-weight:600;font-size:12px;background:var(--soft);border-radius:9px;padding:0 6px;margin-inline-start:2px}
+section[role=tabpanel]{padding-top:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--soft);flex:none}
+.seg button{border:0;background:none;padding:6px 12px;min-height:36px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);font-weight:600}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.types button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 7px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:13px;line-height:1.25;text-align:center}
+.types svg{width:46px;height:34px}
+.types button[aria-checked="true"]{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);background:var(--panel);font-weight:600}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-top:10px}
+.f input:not([type=color]),.f select{font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+.f input[aria-invalid="true"]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.f input[type=color]{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:3px}
+.in{position:relative;display:block}
+.in input{padding-left:34px!important;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.in i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:13px;pointer-events:none}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rowr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr);gap:8px;align-items:end}
+.btn,.acts button,.acts label,.lh button,.rowr button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:8px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.primary{width:100%;margin-top:12px;background:var(--act)!important;color:var(--act-ink)!important;border:0!important;border-radius:10px;min-height:48px;font-weight:700;font-size:16px}
+.danger{color:var(--bad)!important}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts .primary{width:auto;flex:1 1 140px;margin:0}
+details.rep{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+details.rep summary{padding:10px 0;cursor:pointer;font-size:14px;font-weight:500}
+details.rep .row4{padding-bottom:12px}
+details.rep .f{margin-top:0}
+.sum{margin:12px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+.err{color:var(--bad);font-size:13px;margin:8px 0 0}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:18px 14px;color:var(--muted);font-size:14px}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.selhead{display:flex;gap:10px;align-items:flex-end}
+.selhead .f{flex:1}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.25);flex:none}
+.selhead .sw{width:22px;height:42px;border-radius:6px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.chk input{width:18px;height:18px}
+.warn{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:14px;background:color-mix(in srgb,var(--bad) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line))}
+.warn p{margin:0}.warn p+p{margin-top:4px}
+.warn .b{color:var(--bad);font-weight:600}.warn .z{color:var(--warn);font-weight:600}
+.warn.okk{background:color-mix(in srgb,#2e7d32 9%,var(--panel));border-color:color-mix(in srgb,#2e7d32 35%,var(--line))}
+dl.clr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+dl.clr dt{color:var(--muted)}
+dl.clr dd{margin:0;font-variant-numeric:tabular-nums}
+dl.clr dd small{color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpis div{background:var(--soft);border-radius:10px;padding:10px}
+.kpis b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--muted)}
+.sec{margin-top:8px}
+.sec .l{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.sec .l span:last-child{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.track{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:3px;display:flex}
+.track i{display:block;height:100%}
+.lh{display:flex;align-items:center;gap:8px;margin:18px 0 8px}
+.lh h3{margin:0;flex:1}
+.lh button{min-height:34px;padding:4px 10px;font-size:13px}
+.list{list-style:none;margin:0;padding:0}
+.list li+li{border-top:1px solid var(--line)}
+.list button.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none;border:0;padding:9px 4px;text-align:right}
+.list button.row[aria-current="true"]{background:color-mix(in srgb,var(--sel) 10%,transparent);border-radius:8px}
+.list .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .dm{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tagw{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tagw.b{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.tagw.z{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 0}
+.plan .dm{display:block;font-size:13px;color:var(--muted)}
+.plan button{min-height:36px;padding:4px 10px;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.bar{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;left:max(10px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;pointer-events:none;z-index:2}
+.bar>*{pointer-events:auto}
+.bar .seg,.ib,.bar select,.snap{background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ib{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:40px;padding:0 10px;font-size:14px;list-style:none}
+.ib svg{width:20px;height:20px;flex:none}
+.ib[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ib:disabled{opacity:.4;cursor:default}
+.bar select{min-height:40px;padding:0 10px;font-size:14px}
+.snap{display:inline-flex;align-items:center;gap:4px;padding-right:10px;font-size:13px;color:var(--muted)}
+.snap select{border:0;background:none;min-height:38px;font-size:14px;color:var(--ink);box-shadow:none;padding:0 6px}
+details.layers{position:relative}
+details.layers summary::-webkit-details-marker{display:none}
+details.layers summary{cursor:pointer}
+.pop{position:absolute;top:46px;left:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:220px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.pop label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.pop input{width:18px;height:18px}
+.hud{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:10px;left:max(10px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:2}
+.chip{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip b{color:var(--ink);font-weight:600}
+.meas{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:min(300px,calc(100% - 20px));z-index:2;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.meas ol{margin:6px 0 0;padding:0 18px 0 0;font-variant-numeric:tabular-nums}
+.meas ol small{color:var(--muted);font-size:13px}
+.meas .acts{margin-top:8px}
+.meas .acts button{min-height:34px;font-size:13px;padding:4px 10px}
+#toast{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));right:50%;transform:translateX(50%);background:var(--ink);color:var(--panel);border-radius:10px;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:4;max-width:calc(100% - 24px);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#toast button{background:var(--act);color:var(--act-ink);border:0;border-radius:7px;padding:4px 10px;font-weight:600;font-size:13px}
+@media (max-width:760px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  #view{grid-row:1}
+  #panel{grid-row:2;max-height:min(50svh,480px);border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  .top{padding-top:10px}
+  h1{font-size:20px}
+  .ib span{display:none}
+  .hud{bottom:8px}
+  #hint{display:none}
+  .snap>span{display:none}
+  .meas,#toast{top:calc(104px + env(safe-area-inset-top,0px))}
+  .pop{position:fixed;top:calc(104px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto}
+}
+</style>
+
+<div id="app">
+<aside id="panel" aria-label="لوحة التحكم">
+  <div class="top">
+    <div class="ph">
+      <div><h1>مخطط المستودع</h1><p id="whdims"></p></div>
+      <div class="seg" role="group" aria-label="وحدة القياس"><button type="button" data-unit="m" aria-pressed="true">متر</button><button type="button" data-unit="cm" aria-pressed="false">سم</button></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="الأقسام">
+      <button type="button" role="tab" id="t-add" aria-controls="p-add" aria-selected="true">إضافة</button>
+      <button type="button" role="tab" id="t-sel" aria-controls="p-sel" aria-selected="false">المحدد</button>
+      <button type="button" role="tab" id="t-list" aria-controls="p-list" aria-selected="false">العناصر <b id="cnt">0</b></button>
+      <button type="button" role="tab" id="t-save" aria-controls="p-save" aria-selected="false">الحفظ</button>
+    </nav>
+  </div>
+
+  <section id="p-add" role="tabpanel" aria-labelledby="t-add">
+    <div class="types" id="types" role="radiogroup" aria-label="نوع العنصر"></div>
+    <label class="f"><span>الاسم</span><input id="aN" autocomplete="off" maxlength="60"></label>
+    <div id="aF"></div>
+    <details class="rep"><summary>تكرار في صفوف</summary>
+      <div class="row4">
+        <label class="f"><span>بالطول</span><input id="aNx" inputmode="numeric" value="1"></label>
+        <label class="f"><span>بالعرض</span><input id="aNy" inputmode="numeric" value="1"></label>
+        <label class="f"><span>فوق بعض</span><input id="aNz" inputmode="numeric" value="1"></label>
+        <label class="f"><span>المسافة</span><span class="in"><input id="aGap" inputmode="decimal"><i class="u"></i></span></label>
+      </div>
+    </details>
+    <p class="sum" id="aSum"></p>
+    <p class="err" id="aErr" hidden></p>
+    <button type="button" class="primary" id="aGo">أضف للمخطط</button>
+    <p class="note">X و Y هي ركن العنصر: X من جهة بوابة D1، و Y من جدار البوابات. اتركها فاضية ويختار المخطط أقرب مكان فاضي لوسط الشاشة.</p>
+  </section>
+
+  <section id="p-sel" role="tabpanel" aria-labelledby="t-sel" hidden>
+    <div id="selEmpty" class="empty"><strong>ما فيه عنصر محدد</strong>اضغط على أي عنصر أضفته في المجسم أو في قائمة العناصر، وتطلع مقاساته هنا للتعديل.</div>
+    <div id="selBody" hidden>
+      <div class="selhead"><span class="sw" id="eSw"></span><label class="f"><span>الاسم</span><input id="eN" autocomplete="off" maxlength="60"></label></div>
+      <div id="eF"></div>
+      <label class="chk"><input type="checkbox" id="eLk"> قفل الموضع (ما يتحرك بالسحب)</label>
+      <div id="eWarn" class="warn" role="status"></div>
+      <h3>المسافة الفاضية حوله</h3>
+      <dl class="clr" id="eClr"></dl>
+      <div class="acts">
+        <button type="button" id="eDup">تكرار</button>
+        <button type="button" id="eDrop">إنزال لأقرب سطح</button>
+        <button type="button" id="eDel" class="danger">حذف</button>
+      </div>
+      <p class="note">اسحب العنصر المحدد لتحريكه. الأسهم تحركه بخطوة الالتقاط، Shift للأسرع، R للتدوير، Delete للحذف.</p>
+    </div>
+  </section>
+
+  <section id="p-list" role="tabpanel" aria-labelledby="t-list" hidden>
+    <div class="kpis" id="kpis"></div>
+    <h3>إشغال أرضية الأقسام</h3>
+    <div id="secs"></div>
+    <p class="note" id="secNote"></p>
+    <div class="lh"><h3>العناصر المضافة</h3><button type="button" id="delEx" hidden>حذف الأمثلة</button><button type="button" id="delAll" class="danger">حذف الكل</button></div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section id="p-save" role="tabpanel" aria-labelledby="t-save" hidden>
+    <label class="f"><span>اسم المخطط</span><input id="pName" autocomplete="off" maxlength="60" placeholder="مثلاً: توزيع الرفوف المقترح"></label>
+    <div class="acts" id="dbActs" hidden>
+      <button type="button" class="primary" id="sSave">حفظ</button>
+      <button type="button" id="sNew">حفظ كنسخة جديدة</button>
+    </div>
+    <p class="note" id="sStat" role="status"></p>
+    <h3>المخططات المحفوظة</h3>
+    <ul class="list" id="plans"></ul>
+    <h3>ملف</h3>
+    <div class="acts">
+      <button type="button" id="xJson">تصدير JSON</button>
+      <label for="iJson">استيراد JSON</label>
+      <button type="button" id="xPng">صورة PNG</button>
+    </div>
+    <input type="file" id="iJson" accept=".json,application/json" hidden>
+    <p class="note">كل تعديل ينحفظ تلقائياً كمسودة في هذا المتصفح. ملف JSON ينقل المخطط لأي جهاز ثاني.</p>
+  </section>
+</aside>
+
+<main id="view">
+  <canvas id="c" aria-label="مجسم المستودع ثلاثي الأبعاد"></canvas>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-mode="3d" aria-pressed="true">3D</button><button type="button" data-mode="plan" aria-pressed="false">مسقط</button></div>
+    <select id="cam" aria-label="زاوية الكاميرا">
+      <option value="">زاوية الكاميرا</option>
+      <option value="aerial">منظر عام</option>
+      <option value="rear">من الخلف</option>
+      <option value="side">من جهة D1</option>
+      <option value="entry">من بوابة D3</option>
+    </select>
+    <button type="button" class="ib" id="mBtn" aria-pressed="false" title="قياس مسافة (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg><span>قياس</span></button>
+    <label class="snap" title="خطوة الالتقاط عند التحريك"><span>التقاط</span><select id="snap"><option value="0">بدون</option><option value="0.01">1 سم</option><option value="0.05">5 سم</option><option value="0.1">10 سم</option><option value="0.25">25 سم</option><option value="0.5">50 سم</option><option value="1">1 م</option></select></label>
+    <button type="button" class="ib" id="undo" title="تراجع (Ctrl+Z)" aria-label="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button type="button" class="ib" id="redo" title="إعادة (Ctrl+Y)" aria-label="إعادة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <details class="layers"><summary class="ib" title="الطبقات" aria-label="الطبقات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg><span>الطبقات</span></summary>
+      <div class="pop" id="layers"></div>
+    </details>
+  </div>
+  <div class="hud"><span class="chip" id="xy">حرّك المؤشر على الأرضية</span><span class="chip" id="hint">اسحب للتدوير · العجلة للتقريب · اضغط عنصر لتحديده ثم اسحبه</span></div>
+  <div class="meas" id="meas" hidden>
+    <b>القياس</b> <span id="measHelp" class="note"></span>
+    <ol id="measList"></ol>
+    <div class="acts"><button type="button" id="measClr">مسح القياسات</button><button type="button" id="measEnd">إغلاق القياس</button></div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</main>
+</div>
+
+<script type="application/json" id="scene-data">{"L":77.922,"W":39.66,"H":9.0,"groups":[{"name":"ground","color":"#7d8478","opacity":1,"boxes":[[38.961,19.83,-0.23,127.922,89.66,0.14]]},{"name":"slab","color":"#c9c8c2","opacity":1,"boxes":[[38.961,19.83,-0.08,78.322,40.06,0.16]]},{"name":"wall_base","color":"#9a9a94","opacity":1,"boxes":[[3.75,39.76,0.6,7.9,0.2,1.2],[15.95,39.76,0.6,13.9,0.2,1.2],[31.2,39.76,0.6,14.0,0.2,1.2],[46.85,39.76,0.6,14.7,0.2,1.2],[62.381,39.76,0.6,13.762,0.2,1.2],[74.342,39.76,0.6,7.56,0.2,1.2],[2.565,-0.1,0.6,5.53,0.2,1.2],[14.1625,-0.1,0.6,7.985,0.2,1.2],[20.3125,-0.1,0.6,1.715,0.2,1.2],[31.29,-0.1,0.6,10.56,0.2,1.2],[42.4354,-0.1,0.6,2.0507,0.2,1.2],[46.4878,-0.1,0.6,3.4542,0.2,1.2],[51.0424,-0.1,0.6,3.0551,0.2,1.2],[58.2397,-0.1,0.6,1.6593,0.2,1.2],[64.3107,-0.1,0.6,7.8827,0.2,1.2],[75.607,-0.1,0.6,5.03,0.2,1.2],[-0.1,19.83,0.6,0.2,39.66,1.2],[78.022,19.83,0.6,0.2,39.66,1.2]]},{"name":"wall_panel","color":"#e4e2da","opacity":1,"boxes":[[3.75,39.76,5.1,7.9,0.2,7.8],[15.95,39.76,5.1,13.9,0.2,7.8],[31.2,39.76,5.1,14.0,0.2,7.8],[46.85,39.76,5.1,14.7,0.2,7.8],[62.381,39.76,5.1,13.762,0.2,7.8],[74.342,39.76,5.1,7.56,0.2,7.8],[8.35,39.76,5.6,1.3,0.2,6.8],[23.55,39.76,5.6,1.3,0.2,6.8],[38.85,39.76,5.6,1.3,0.2,6.8],[54.85,39.76,5.6,1.3,0.2,6.8],[69.912,39.76,5.6,1.3,0.2,6.8],[2.565,-0.1,5.1,5.53,0.2,7.8],[14.1625,-0.1,5.1,7.985,0.2,7.8],[20.3125,-0.1,5.1,1.715,0.2,7.8],[31.29,-0.1,5.1,10.56,0.2,7.8],[42.4354,-0.1,5.1,2.0507,0.2,7.8],[46.4878,-0.1,5.1,3.4542,0.2,7.8],[51.0424,-0.1,5.1,3.0551,0.2,7.8],[58.2397,-0.1,5.1,1.6593,0.2,7.8],[64.3107,-0.1,5.1,7.8827,0.2,7.8],[75.607,-0.1,5.1,5.03,0.2,7.8],[7.75,-0.1,7.0,4.84,0.2,4.0],[18.805,-0.1,5.6,1.3,0.2,6.8],[23.59,-0.1,7.0,4.84,0.2,4.0],[38.99,-0.1,7.0,4.84,0.2,4.0],[44.1107,-0.1,5.6,1.3,0.2,6.8],[48.8649,-0.1,5.6,1.3,0.2,6.8],[54.99,-0.1,7.0,4.84,0.2,4.0],[59.7193,-0.1,5.6,1.3,0.2,6.8],[70.672,-0.1,7.0,4.84,0.2,4.0],[-0.1,19.83,5.1,0.2,39.66,7.8],[78.022,19.83,5.1,0.2,39.66,7.8]]},{"name":"column","color":"#d9d6cc","opacity":1,"boxes":[[15.635,4.8,4.5,0.3,0.3,9.0],[15.635,10.8,4.5,0.3,0.3,9.0],[15.635,16.8,4.5,0.3,0.3,9.0],[15.635,22.8,4.5,0.3,0.3,9.0],[15.635,28.8,4.5,0.3,0.3,9.0],[15.635,34.8,4.5,0.3,0.3,9.0],[31.475,4.8,4.5,0.3,0.3,9.0],[31.475,10.8,4.5,0.3,0.3,9.0],[31.475,16.8,4.5,0.3,0.3,9.0],[31.475,22.8,4.5,0.3,0.3,9.0],[31.475,28.8,4.5,0.3,0.3,9.0],[31.475,34.8,4.5,0.3,0.3,9.0],[47.102,4.8,4.5,0.3,0.3,9.0],[47.102,10.8,4.5,0.3,0.3,9.0],[47.102,16.8,4.5,0.3,0.3,9.0],[47.102,22.8,4.5,0.3,0.3,9.0],[47.102,28.8,4.5,0.3,0.3,9.0],[47.102,34.8,4.5,0.3,0.3,9.0],[63.012,4.8,4.5,0.3,0.3,9.0],[63.012,10.8,4.5,0.3,0.3,9.0],[63.012,16.8,4.5,0.3,0.3,9.0],[63.012,22.8,4.5,0.3,0.3,9.0],[63.012,28.8,4.5,0.3,0.3,9.0],[63.012,34.8,4.5,0.3,0.3,9.0],[0.15,0.15,4.5,0.3,0.3,9.0],[15.635,0.15,4.5,0.3,0.3,9.0],[31.475,0.15,4.5,0.3,0.3,9.0],[36.42,0.15,4.5,0.3,0.3,9.0],[41.56,0.15,4.5,0.3,0.3,9.0],[47.102,0.15,4.5,0.3,0.3,9.0],[63.012,0.15,4.5,0.3,0.3,9.0],[77.772,0.15,4.5,0.3,0.3,9.0],[0.15,39.51,4.5,0.3,0.3,9.0],[15.635,39.51,4.5,0.3,0.3,9.0],[31.475,39.51,4.5,0.3,0.3,9.0],[36.42,39.51,4.5,0.3,0.3,9.0],[41.56,39.51,4.5,0.3,0.3,9.0],[47.102,39.51,4.5,0.3,0.3,9.0],[63.012,39.51,4.5,0.3,0.3,9.0],[77.772,39.51,4.5,0.3,0.3,9.0],[0.15,9.915,4.5,0.3,0.3,9.0],[77.772,9.915,4.5,0.3,0.3,9.0],[0.15,20.05,4.5,0.3,0.3,9.0],[77.772,20.05,4.5,0.3,0.3,9.0],[0.15,29.745,4.5,0.3,0.3,9.0],[77.772,29.745,4.5,0.3,0.3,9.0]]},{"name":"roof_beam","color":"#b8bcc0","opacity":1,"boxes":[[15.635,19.83,8.65,0.24,39.66,0.5],[31.475,19.83,8.65,0.24,39.66,0.5],[47.102,19.83,8.65,0.24,39.66,0.5],[63.012,19.83,8.65,0.24,39.66,0.5],[0.15,19.83,8.65,0.24,39.66,0.5],[77.772,19.83,8.65,0.24,39.66,0.5],[38.961,4.8,8.65,77.922,0.16,0.2],[38.961,10.8,8.65,77.922,0.16,0.2],[38.961,16.8,8.65,77.922,0.16,0.2],[38.961,22.8,8.65,77.922,0.16,0.2],[38.961,28.8,8.65,77.922,0.16,0.2],[38.961,34.8,8.65,77.922,0.16,0.2]]},{"name":"main_door","color":"#2f5d8a","opacity":1,"boxes":[[7.75,-0.1,2.5,4.84,0.08,5.0],[23.59,-0.1,2.5,4.84,0.08,5.0],[38.99,-0.1,2.5,4.84,0.08,5.0],[54.99,-0.1,2.5,4.84,0.08,5.0],[70.672,-0.1,2.5,4.84,0.08,5.0]]},{"name":"door_frame","color":"#4a5560","opacity":1,"boxes":[[5.255,-0.05,2.575,0.15,0.3,5.15],[10.245,-0.05,2.575,0.15,0.3,5.15],[7.75,-0.05,5.075,5.14,0.3,0.15],[21.095,-0.05,2.575,0.15,0.3,5.15],[26.085,-0.05,2.575,0.15,0.3,5.15],[23.59,-0.05,5.075,5.14,0.3,0.15],[36.495,-0.05,2.575,0.15,0.3,5.15],[41.485,-0.05,2.575,0.15,0.3,5.15],[38.99,-0.05,5.075,5.14,0.3,0.15],[52.495,-0.05,2.575,0.15,0.3,5.15],[57.485,-0.05,2.575,0.15,0.3,5.15],[54.99,-0.05,5.075,5.14,0.3,0.15],[68.177,-0.05,2.575,0.15,0.3,5.15],[73.167,-0.05,2.575,0.15,0.3,5.15],[70.672,-0.05,5.075,5.14,0.3,0.15],[7.725,39.76,1.125,0.05,0.2,2.25],[8.975,39.76,1.125,0.05,0.2,2.25],[22.925,39.76,1.125,0.05,0.2,2.25],[24.175,39.76,1.125,0.05,0.2,2.25],[38.225,39.76,1.125,0.05,0.2,2.25],[39.475,39.76,1.125,0.05,0.2,2.25],[54.225,39.76,1.125,0.05,0.2,2.25],[55.475,39.76,1.125,0.05,0.2,2.25],[69.287,39.76,1.125,0.05,0.2,2.25],[70.537,39.76,1.125,0.05,0.2,2.25],[18.18,-0.1,1.125,0.05,0.2,2.25],[19.43,-0.1,1.125,0.05,0.2,2.25],[43.4857,-0.1,1.125,0.05,0.2,2.25],[44.7357,-0.1,1.125,0.05,0.2,2.25],[48.2399,-0.1,1.125,0.05,0.2,2.25],[49.4899,-0.1,1.125,0.05,0.2,2.25],[59.0943,-0.1,1.125,0.05,0.2,2.25],[60.3443,-0.1,1.125,0.05,0.2,2.25]]},{"name":"exit_door","color":"#8a9399","opacity":1,"boxes":[[8.045,39.76,1.1,0.59,0.08,2.2],[8.655,39.76,1.1,0.59,0.08,2.2],[23.245,39.76,1.1,0.59,0.08,2.2],[23.855,39.76,1.1,0.59,0.08,2.2],[38.545,39.76,1.1,0.59,0.08,2.2],[39.155,39.76,1.1,0.59,0.08,2.2],[54.545,39.76,1.1,0.59,0.08,2.2],[55.155,39.76,1.1,0.59,0.08,2.2],[69.607,39.76,1.1,0.59,0.08,2.2],[70.217,39.76,1.1,0.59,0.08,2.2],[18.5,-0.1,1.1,0.59,0.08,2.2],[19.11,-0.1,1.1,0.59,0.08,2.2],[43.8057,-0.1,1.1,0.59,0.08,2.2],[44.4157,-0.1,1.1,0.59,0.08,2.2],[48.5599,-0.1,1.1,0.59,0.08,2.2],[49.1699,-0.1,1.1,0.59,0.08,2.2],[59.4143,-0.1,1.1,0.59,0.08,2.2],[60.0243,-0.1,1.1,0.59,0.08,2.2]]},{"name":"exit_sign","color":"#00e676","opacity":1,"boxes":[[8.35,39.63,2.575,0.5,0.06,0.25],[23.55,39.63,2.575,0.5,0.06,0.25],[38.85,39.63,2.575,0.5,0.06,0.25],[54.85,39.63,2.575,0.5,0.06,0.25],[69.912,39.63,2.575,0.5,0.06,0.25],[18.805,0.03,2.575,0.5,0.06,0.25],[44.1107,0.03,2.575,0.5,0.06,0.25],[48.8649,0.03,2.575,0.5,0.06,0.25],[59.7193,0.03,2.575,0.5,0.06,0.25]]},{"name":"emerg_box","color":"#d32f2f","opacity":1,"boxes":[[9.65,39.535,1.25,0.7,0.25,0.9],[40.15,39.535,1.25,0.7,0.25,0.9],[71.212,39.535,1.25,0.7,0.25,0.9],[2.8782,0.125,1.25,0.7,0.25,0.9],[43.0059,0.125,1.25,0.7,0.25,0.9],[60.8252,0.125,1.25,0.7,0.25,0.9],[66.9076,0.125,1.25,0.7,0.25,0.9],[0.125,19.12,1.25,0.25,0.74,0.9],[77.797,19.59,1.25,0.25,0.54,0.9]]},{"name":"walkway","color":"#43a047","opacity":0.85,"boxes":[[38.961,0.5,0.003,77.922,1.0,0.006],[38.961,39.16,0.003,77.922,1.0,0.006],[0.5,19.83,0.003,1.0,37.66,0.006],[77.422,19.83,0.003,1.0,37.66,0.006]]},{"name":"loading","color":"#f4a259","opacity":0.85,"boxes":[[38.99,6.0,0.003,10.0,10.0,0.006]]},{"name":"aisle","color":"#ffd54f","opacity":0.85,"boxes":[[38.961,19.83,0.0027,75.922,1.0,0.0054],[38.99,24.83,0.0027,3.9,27.66,0.0054]]},{"name":"mark_yellow","color":"#ffc400","opacity":1,"boxes":[[38.961,19.33,0.0045,75.922,0.1,0.009],[38.961,20.33,0.0045,75.922,0.1,0.009],[37.04,15.165,0.0045,0.1,8.33,0.009],[40.94,15.165,0.0045,0.1,8.33,0.009],[37.04,29.495,0.0045,0.1,18.33,0.009],[40.94,29.495,0.0045,0.1,18.33,0.009],[38.99,11.0,0.0045,10.0,0.1,0.009],[33.99,6.0,0.0045,0.1,10.0,0.009],[43.99,6.0,0.0045,0.1,10.0,0.009],[38.961,1.0,0.0045,75.922,0.1,0.009],[38.961,38.66,0.0045,75.922,0.1,0.009],[1.0,19.83,0.0045,0.1,37.66,0.009],[76.922,19.83,0.0045,0.1,37.66,0.009]]},{"name":"sec1","color":"#90caf9","opacity":0.55,"boxes":[[17.495,10.165,0.0015,32.99,18.33,0.003],[35.515,15.165,0.0015,3.05,8.33,0.003]]},{"name":"sec2","color":"#a5d6a7","opacity":0.55,"boxes":[[60.456,10.165,0.0015,32.932,18.33,0.003],[42.465,15.165,0.0015,3.05,8.33,0.003]]},{"name":"sec3","color":"#ce93d8","opacity":0.55,"boxes":[[19.02,29.495,0.0015,36.04,18.33,0.003]]},{"name":"sec4","color":"#ffcc80","opacity":0.55,"boxes":[[58.931,29.495,0.0015,35.982,18.33,0.003]]},{"name":"forklift_body","color":"#f5a300","opacity":1,"boxes":[[38.99,4.95,0.7,1.1,1.9,0.9]]},{"name":"forklift_dark","color":"#2b2b2b","opacity":1,"boxes":[[38.99,3.875,0.75,1.1,0.25,1.0],[39.53,4.25,0.25,0.12,0.5,0.5],[38.45,4.25,0.25,0.12,0.5,0.5],[39.53,5.65,0.25,0.12,0.5,0.5],[38.45,5.65,0.25,0.12,0.5,0.5],[39.465,4.175,1.65,0.05,0.05,1.0],[38.515,4.175,1.65,0.05,0.05,1.0],[39.465,5.575,1.65,0.05,0.05,1.0],[38.515,5.575,1.65,0.05,0.05,1.0],[38.99,4.875,2.175,1.0,1.45,0.05]]},{"name":"forklift_mast","color":"#3d3d3d","opacity":1,"boxes":[[39.39,5.95,1.35,0.1,0.1,2.5],[38.59,5.95,1.35,0.1,0.1,2.5],[39.29,6.625,0.125,0.1,1.15,0.05],[38.69,6.625,0.125,0.1,1.15,0.05]]},{"name":"pv_PV390","color":"#1e88e5","opacity":1.0,"boxes":[[71.477,14.915,0.625,1.15,1.99,1.01],[70.267,2.0,0.62,1.15,1.96,1.0],[70.267,2.0,1.76,1.15,1.96,1.0],[70.267,4.03,0.62,1.15,1.96,1.0],[70.267,4.03,1.76,1.15,1.96,1.0],[70.267,6.06,0.62,1.15,1.96,1.0],[70.267,6.06,1.76,1.15,1.96,1.0],[70.267,8.09,0.62,1.15,1.96,1.0],[70.267,8.09,1.76,1.15,1.96,1.0],[70.267,10.12,0.62,1.15,1.96,1.0],[70.267,10.12,1.76,1.15,1.96,1.0],[70.267,12.15,0.62,1.15,1.96,1.0],[70.267,12.15,1.76,1.15,1.96,1.0],[70.267,14.18,0.62,1.15,1.96,1.0],[70.267,14.18,1.76,1.15,1.96,1.0],[70.267,16.21,0.62,1.15,1.96,1.0],[70.267,16.21,1.76,1.15,1.96,1.0],[70.267,18.24,0.62,1.15,1.96,1.0],[70.267,18.24,1.76,1.15,1.96,1.0],[69.057,2.0,0.62,1.15,1.96,1.0],[69.057,2.0,1.76,1.15,1.96,1.0],[69.057,4.03,0.62,1.15,1.96,1.0],[69.057,4.03,1.76,1.15,1.96,1.0],[69.057,6.06,0.62,1.15,1.96,1.0],[69.057,6.06,1.76,1.15,1.96,1.0],[69.057,8.09,0.62,1.15,1.96,1.0],[69.057,8.09,1.76,1.15,1.96,1.0],[69.057,10.12,0.62,1.15,1.96,1.0],[69.057,10.12,1.76,1.15,1.96,1.0],[69.057,12.15,0.62,1.15,1.96,1.0],[69.057,12.15,1.76,1.15,1.96,1.0],[69.057,14.18,0.62,1.15,1.96,1.0],[69.057,14.18,1.76,1.15,1.96,1.0],[69.057,16.21,0.62,1.15,1.96,1.0],[69.057,16.21,1.76,1.15,1.96,1.0],[69.057,18.24,0.62,1.15,1.96,1.0],[69.057,18.24,1.76,1.15,1.96,1.0],[67.847,2.3,0.62,1.15,1.96,1.0],[67.847,2.3,1.76,1.15,1.96,1.0],[67.847,4.33,0.62,1.15,1.96,1.0],[67.847,4.33,1.76,1.15,1.96,1.0],[67.847,6.36,0.62,1.15,1.96,1.0],[67.847,6.36,1.76,1.15,1.96,1.0],[67.847,8.39,0.62,1.15,1.96,1.0],[67.847,8.39,1.76,1.15,1.96,1.0],[67.847,10.42,0.62,1.15,1.96,1.0],[67.847,10.42,1.76,1.15,1.96,1.0],[67.847,12.45,0.62,1.15,1.96,1.0],[67.847,12.45,1.76,1.15,1.96,1.0],[67.847,14.48,0.62,1.15,1.96,1.0],[67.847,14.48,1.76,1.15,1.96,1.0],[67.847,16.51,0.62,1.15,1.96,1.0],[67.847,16.51,1.76,1.15,1.96,1.0],[66.637,2.3,0.62,1.15,1.96,1.0],[66.637,2.3,1.76,1.15,1.96,1.0],[66.637,4.33,0.62,1.15,1.96,1.0],[66.637,4.33,1.76,1.15,1.96,1.0],[66.637,6.36,0.62,1.15,1.96,1.0],[66.637,6.36,1.76,1.15,1.96,1.0],[66.637,8.39,0.62,1.15,1.96,1.0],[66.637,8.39,1.76,1.15,1.96,1.0],[66.637,10.42,0.62,1.15,1.96,1.0],[66.637,10.42,1.76,1.15,1.96,1.0],[66.637,12.45,0.62,1.15,1.96,1.0],[66.637,12.45,1.76,1.15,1.96,1.0],[66.637,14.48,0.62,1.15,1.96,1.0],[66.637,14.48,1.76,1.15,1.96,1.0],[66.637,16.51,0.62,1.15,1.96,1.0],[66.637,16.51,1.76,1.15,1.96,1.0],[65.427,2.3,0.62,1.15,1.96,1.0],[65.427,2.3,1.76,1.15,1.96,1.0],[65.427,4.33,0.62,1.15,1.96,1.0],[65.427,4.33,1.76,1.15,1.96,1.0],[65.427,6.36,0.62,1.15,1.96,1.0],[65.427,6.36,1.76,1.15,1.96,1.0],[65.427,8.39,0.62,1.15,1.96,1.0],[65.427,8.39,1.76,1.15,1.96,1.0],[65.427,10.42,0.62,1.15,1.96,1.0],[65.427,10.42,1.76,1.15,1.96,1.0],[65.427,12.45,0.62,1.15,1.96,1.0],[65.427,12.45,1.76,1.15,1.96,1.0],[65.427,14.48,0.62,1.15,1.96,1.0],[65.427,14.48,1.76,1.15,1.96,1.0],[65.427,16.51,0.62,1.15,1.96,1.0],[65.427,16.51,1.76,1.15,1.96,1.0],[64.217,2.0,0.62,1.15,1.96,1.0],[64.217,2.0,1.76,1.15,1.96,1.0],[64.217,4.03,0.62,1.15,1.96,1.0],[64.217,4.03,1.76,1.15,1.96,1.0],[64.217,6.06,0.62,1.15,1.96,1.0],[64.217,6.06,1.76,1.15,1.96,1.0],[64.217,8.09,0.62,1.15,1.96,1.0],[64.217,8.09,1.76,1.15,1.96,1.0],[64.217,10.12,0.62,1.15,1.96,1.0],[64.217,10.12,1.76,1.15,1.96,1.0],[64.217,12.15,0.62,1.15,1.96,1.0],[64.217,12.15,1.76,1.15,1.96,1.0],[64.217,14.18,0.62,1.15,1.96,1.0],[64.217,14.18,1.76,1.15,1.96,1.0],[64.217,16.21,0.62,1.15,1.96,1.0],[64.217,16.21,1.76,1.15,1.96,1.0],[64.217,18.24,0.62,1.15,1.96,1.0],[64.217,18.24,1.76,1.15,1.96,1.0],[63.007,2.0,0.62,1.15,1.96,1.0],[63.007,2.0,1.76,1.15,1.96,1.0],[63.007,6.03,0.62,1.15,1.96,1.0],[63.007,6.03,1.76,1.15,1.96,1.0],[63.007,8.06,0.62,1.15,1.96,1.0],[63.007,8.06,1.76,1.15,1.96,1.0],[63.007,11.99,0.62,1.15,1.96,1.0],[63.007,11.99,1.76,1.15,1.96,1.0],[63.007,14.02,0.62,1.15,1.96,1.0],[63.007,14.02,1.76,1.15,1.96,1.0],[63.007,18.05,0.62,1.15,1.96,1.0],[63.007,18.05,1.76,1.15,1.96,1.0],[61.797,2.3,0.62,1.15,1.96,1.0],[61.797,2.3,1.76,1.15,1.96,1.0],[61.797,4.33,0.62,1.15,1.96,1.0],[61.797,4.33,1.76,1.15,1.96,1.0],[61.797,6.36,0.62,1.15,1.96,1.0],[61.797,6.36,1.76,1.15,1.96,1.0],[61.797,8.39,0.62,1.15,1.96,1.0],[61.797,8.39,1.76,1.15,1.96,1.0]]},{"name":"pv_PV395","color":"#1565c0","opacity":1.0,"boxes":[[54.537,2.0,0.62,1.15,1.96,1.0],[54.537,2.0,1.76,1.15,1.96,1.0],[54.537,4.03,0.62,1.15,1.96,1.0],[54.537,4.03,1.76,1.15,1.96,1.0],[54.537,6.06,0.62,1.15,1.96,1.0],[54.537,6.06,1.76,1.15,1.96,1.0],[54.537,8.09,0.62,1.15,1.96,1.0],[54.537,8.09,1.76,1.15,1.96,1.0],[54.537,10.12,0.62,1.15,1.96,1.0],[54.537,10.12,1.76,1.15,1.96,1.0],[54.537,12.15,0.62,1.15,1.96,1.0],[54.537,12.15,1.76,1.15,1.96,1.0],[54.537,14.18,0.62,1.15,1.96,1.0],[54.537,14.18,1.76,1.15,1.96,1.0],[54.537,16.21,0.62,1.15,1.96,1.0],[54.537,16.21,1.76,1.15,1.96,1.0],[54.537,18.24,0.62,1.15,1.96,1.0],[54.537,18.24,1.76,1.15,1.96,1.0],[53.327,2.0,0.62,1.15,1.96,1.0],[53.327,2.0,1.76,1.15,1.96,1.0],[53.327,4.03,0.62,1.15,1.96,1.0],[53.327,4.03,1.76,1.15,1.96,1.0],[53.327,6.06,0.62,1.15,1.96,1.0],[53.327,6.06,1.76,1.15,1.96,1.0],[53.327,8.09,0.62,1.15,1.96,1.0],[53.327,8.09,1.76,1.15,1.96,1.0],[53.327,10.12,0.62,1.15,1.96,1.0],[53.327,10.12,1.76,1.15,1.96,1.0],[53.327,12.15,0.62,1.15,1.96,1.0],[53.327,12.15,1.76,1.15,1.96,1.0],[53.327,14.18,0.62,1.15,1.96,1.0],[53.327,14.18,1.76,1.15,1.96,1.0],[53.327,16.21,0.62,1.15,1.96,1.0],[53.327,16.21,1.76,1.15,1.96,1.0]]},{"name":"pv_PV-M2","color":"#00acc1","opacity":1.0,"boxes":[[61.797,10.42,0.62,1.15,1.96,1.0],[61.797,10.42,1.76,1.15,1.96,1.0],[61.797,12.45,0.62,1.15,1.96,1.0],[61.797,12.45,1.76,1.15,1.96,1.0],[61.797,14.48,0.62,1.15,1.96,1.0],[61.797,14.48,1.76,1.15,1.96,1.0],[61.797,16.51,0.62,1.15,1.96,1.0],[61.797,16.51,1.76,1.15,1.96,1.0],[60.587,2.3,0.62,1.15,1.96,1.0],[60.587,2.3,1.76,1.15,1.96,1.0],[60.587,4.33,0.62,1.15,1.96,1.0],[60.587,4.33,1.76,1.15,1.96,1.0],[60.587,6.36,0.62,1.15,1.96,1.0],[60.587,6.36,1.76,1.15,1.96,1.0],[60.587,8.39,0.62,1.15,1.96,1.0],[60.587,8.39,1.76,1.15,1.96,1.0],[60.587,10.42,0.62,1.15,1.96,1.0],[60.587,10.42,1.76,1.15,1.96,1.0],[60.587,12.45,0.62,1.15,1.96,1.0],[60.587,12.45,1.76,1.15,1.96,1.0],[60.587,14.48,0.62,1.15,1.96,1.0],[60.587,14.48,1.76,1.15,1.96,1.0],[60.587,16.51,0.62,1.15,1.96,1.0],[60.587,16.51,1.76,1.15,1.96,1.0],[59.377,2.3,0.62,1.15,1.96,1.0],[59.377,2.3,1.76,1.15,1.96,1.0],[59.377,4.33,0.62,1.15,1.96,1.0],[59.377,4.33,1.76,1.15,1.96,1.0],[59.377,6.36,0.62,1.15,1.96,1.0],[59.377,6.36,1.76,1.15,1.96,1.0],[59.377,8.39,0.62,1.15,1.96,1.0],[59.377,8.39,1.76,1.15,1.96,1.0],[59.377,10.42,0.62,1.15,1.96,1.0],[59.377,10.42,1.76,1.15,1.96,1.0],[59.377,12.45,0.62,1.15,1.96,1.0],[59.377,12.45,1.76,1.15,1.96,1.0],[59.377,14.48,0.62,1.15,1.96,1.0],[59.377,14.48,1.76,1.15,1.96,1.0],[59.377,16.51,0.62,1.15,1.96,1.0],[59.377,16.51,1.76,1.15,1.96,1.0],[58.167,2.0,0.62,1.15,1.96,1.0],[58.167,2.0,1.76,1.15,1.96,1.0],[58.167,4.03,0.62,1.15,1.96,1.0],[58.167,4.03,1.76,1.15,1.96,1.0],[58.167,6.06,0.62,1.15,1.96,1.0],[58.167,6.06,1.76,1.15,1.96,1.0],[58.167,8.09,0.62,1.15,1.96,1.0],[58.167,8.09,1.76,1.15,1.96,1.0],[58.167,10.12,0.62,1.15,1.96,1.0],[58.167,10.12,1.76,1.15,1.96,1.0],[58.167,12.15,0.62,1.15,1.96,1.0],[58.167,12.15,1.76,1.15,1.96,1.0],[58.167,14.18,0.62,1.15,1.96,1.0],[58.167,14.18,1.76,1.15,1.96,1.0],[58.167,16.21,0.62,1.15,1.96,1.0],[58.167,16.21,1.76,1.15,1.96,1.0],[58.167,18.24,0.62,1.15,1.96,1.0],[58.167,18.24,1.76,1.15,1.96,1.0],[56.957,2.0,0.62,1.15,1.96,1.0],[56.957,2.0,1.76,1.15,1.96,1.0],[56.957,4.03,0.62,1.15,1.96,1.0],[56.957,4.03,1.76,1.15,1.96,1.0],[56.957,6.06,0.62,1.15,1.96,1.0],[56.957,6.06,1.76,1.15,1.96,1.0],[56.957,8.09,0.62,1.15,1.96,1.0],[56.957,8.09,1.76,1.15,1.96,1.0],[56.957,10.12,0.62,1.15,1.96,1.0],[56.957,10.12,1.76,1.15,1.96,1.0],[56.957,12.15,0.62,1.15,1.96,1.0],[56.957,12.15,1.76,1.15,1.96,1.0],[56.957,14.18,0.62,1.15,1.96,1.0],[56.957,14.18,1.76,1.15,1.96,1.0],[56.957,16.21,0.62,1.15,1.96,1.0],[56.957,16.21,1.76,1.15,1.96,1.0],[56.957,18.24,0.62,1.15,1.96,1.0],[56.957,18.24,1.76,1.15,1.96,1.0],[55.747,2.0,0.62,1.15,1.96,1.0],[55.747,2.0,1.76,1.15,1.96,1.0],[55.747,4.03,0.62,1.15,1.96,1.0],[55.747,4.03,1.76,1.15,1.96,1.0],[55.747,6.06,0.62,1.15,1.96,1.0],[55.747,6.06,1.76,1.15,1.96,1.0],[55.747,8.09,0.62,1.15,1.96,1.0],[55.747,8.09,1.76,1.15,1.96,1.0],[55.747,10.12,0.62,1.15,1.96,1.0],[55.747,10.12,1.76,1.15,1.96,1.0],[55.747,12.15,0.62,1.15,1.96,1.0],[55.747,12.15,1.76,1.15,1.96,1.0],[55.747,14.18,0.62,1.15,1.96,1.0],[55.747,14.18,1.76,1.15,1.96,1.0],[55.747,16.21,0.62,1.15,1.96,1.0],[55.747,16.21,1.76,1.15,1.96,1.0],[55.747,18.24,0.62,1.15,1.96,1.0],[55.747,18.24,1.76,1.15,1.96,1.0],[53.327,18.24,0.62,1.15,1.96,1.0],[53.327,18.24,1.76,1.15,1.96,1.0],[52.117,2.0,0.62,1.15,1.96,1.0],[52.117,2.0,1.76,1.15,1.96,1.0],[52.117,4.03,0.62,1.15,1.96,1.0],[52.117,4.03,1.76,1.15,1.96,1.0],[52.117,6.06,0.62,1.15,1.96,1.0],[52.117,6.06,1.76,1.15,1.96,1.0],[52.117,8.09,0.62,1.15,1.96,1.0],[52.117,8.09,1.76,1.15,1.96,1.0],[52.117,10.12,0.62,1.15,1.96,1.0],[52.117,10.12,1.76,1.15,1.96,1.0],[52.117,12.15,0.62,1.15,1.96,1.0],[52.117,12.15,1.76,1.15,1.96,1.0],[52.117,14.18,0.62,1.15,1.96,1.0],[52.117,14.18,1.76,1.15,1.96,1.0],[52.117,16.21,0.62,1.15,1.96,1.0],[52.117,16.21,1.76,1.15,1.96,1.0],[49.697,12.15,0.62,1.15,1.96,1.0],[49.697,12.15,1.76,1.15,1.96,1.0],[49.697,14.18,0.62,1.15,1.96,1.0],[49.697,14.18,1.76,1.15,1.96,1.0],[49.697,16.21,0.62,1.15,1.96,1.0],[49.697,16.21,1.76,1.15,1.96,1.0]]},{"name":"pv_PV325","color":"#8e24aa","opacity":1.0,"boxes":[[47.277,9.37,0.625,1.15,1.66,1.01],[47.277,9.37,1.775,1.15,1.66,1.01],[47.277,11.9,0.625,1.15,1.66,1.01],[47.277,11.9,1.775,1.15,1.66,1.01],[47.277,13.63,0.625,1.15,1.66,1.01],[47.277,13.63,1.775,1.15,1.66,1.01],[47.277,15.36,0.625,1.15,1.66,1.01],[47.277,15.36,1.775,1.15,1.66,1.01],[47.277,17.89,0.625,1.15,1.66,1.01],[47.277,17.89,1.775,1.15,1.66,1.01],[46.067,1.85,0.625,1.15,1.66,1.01],[46.067,1.85,1.775,1.15,1.66,1.01],[46.067,3.58,0.625,1.15,1.66,1.01],[46.067,3.58,1.775,1.15,1.66,1.01],[46.067,5.31,0.625,1.15,1.66,1.01],[46.067,5.31,1.775,1.15,1.66,1.01],[46.067,7.04,0.625,1.15,1.66,1.01],[46.067,7.04,1.775,1.15,1.66,1.01],[46.067,8.77,0.625,1.15,1.66,1.01],[46.067,8.77,1.775,1.15,1.66,1.01],[46.067,10.5,0.625,1.15,1.66,1.01],[46.067,10.5,1.775,1.15,1.66,1.01],[46.067,12.23,0.625,1.15,1.66,1.01],[46.067,12.23,1.775,1.15,1.66,1.01],[46.067,13.96,0.625,1.15,1.66,1.01],[46.067,13.96,1.775,1.15,1.66,1.01],[46.067,15.69,0.625,1.15,1.66,1.01],[46.067,15.69,1.775,1.15,1.66,1.01]]},{"name":"pv_PV-60","color":"#ab47bc","opacity":1.0,"boxes":[[49.697,18.09,0.625,1.15,1.66,1.01],[49.697,18.09,1.775,1.15,1.66,1.01],[48.487,1.85,0.625,1.15,1.66,1.01],[48.487,1.85,1.775,1.15,1.66,1.01],[48.487,3.58,0.625,1.15,1.66,1.01],[48.487,3.58,1.775,1.15,1.66,1.01],[48.487,5.31,0.625,1.15,1.66,1.01],[48.487,5.31,1.775,1.15,1.66,1.01],[48.487,7.04,0.625,1.15,1.66,1.01],[48.487,7.04,1.775,1.15,1.66,1.01],[48.487,8.77,0.625,1.15,1.66,1.01],[48.487,8.77,1.775,1.15,1.66,1.01],[48.487,10.5,0.625,1.15,1.66,1.01],[48.487,10.5,1.775,1.15,1.66,1.01],[48.487,12.23,0.625,1.15,1.66,1.01],[48.487,12.23,1.775,1.15,1.66,1.01],[48.487,13.96,0.625,1.15,1.66,1.01],[48.487,13.96,1.775,1.15,1.66,1.01],[48.487,15.69,0.625,1.15,1.66,1.01],[48.487,15.69,1.775,1.15,1.66,1.01],[48.487,17.42,0.625,1.15,1.66,1.01],[48.487,17.42,1.775,1.15,1.66,1.01],[47.277,1.85,0.625,1.15,1.66,1.01],[47.277,1.85,1.775,1.15,1.66,1.01],[47.277,3.58,0.625,1.15,1.66,1.01],[47.277,3.58,1.775,1.15,1.66,1.01],[47.277,5.91,0.625,1.15,1.66,1.01],[47.277,5.91,1.775,1.15,1.66,1.01],[47.277,7.64,0.625,1.15,1.66,1.01],[47.277,7.64,1.775,1.15,1.66,1.01]]},{"name":"pv_PV-G1","color":"#43a047","opacity":1.0,"boxes":[[71.477,6.675,0.625,1.15,1.99,1.01],[71.477,6.675,1.775,1.15,1.99,1.01],[71.477,8.735,0.625,1.15,1.99,1.01],[71.477,8.735,1.775,1.15,1.99,1.01],[71.477,10.795,0.625,1.15,1.99,1.01],[71.477,10.795,1.775,1.15,1.99,1.01],[71.477,12.855,0.625,1.15,1.99,1.01],[71.477,12.855,1.775,1.15,1.99,1.01],[49.697,6.06,0.62,1.15,1.96,1.0],[49.697,6.06,1.76,1.15,1.96,1.0],[49.697,8.09,0.62,1.15,1.96,1.0],[49.697,8.09,1.76,1.15,1.96,1.0],[49.697,10.12,0.62,1.15,1.96,1.0],[49.697,10.12,1.76,1.15,1.96,1.0]]},{"name":"pv_Jinko","color":"#fb8c00","opacity":1.0,"boxes":[[76.317,2.16,0.675,1.15,2.28,1.11],[76.317,2.16,1.925,1.15,2.28,1.11],[76.317,4.51,0.675,1.15,2.28,1.11],[76.317,4.51,1.925,1.15,2.28,1.11],[76.317,6.86,0.675,1.15,2.28,1.11],[76.317,6.86,1.925,1.15,2.28,1.11],[76.317,9.21,0.675,1.15,2.28,1.11],[76.317,9.21,1.925,1.15,2.28,1.11],[76.317,11.56,0.675,1.15,2.28,1.11],[76.317,11.56,1.925,1.15,2.28,1.11],[76.317,13.91,0.675,1.15,2.28,1.11],[76.317,13.91,1.925,1.15,2.28,1.11],[76.317,16.26,0.675,1.15,2.28,1.11],[76.317,16.26,1.925,1.15,2.28,1.11],[75.107,2.16,0.675,1.15,2.28,1.11],[75.107,2.16,1.925,1.15,2.28,1.11],[75.107,4.51,0.675,1.15,2.28,1.11],[75.107,4.51,1.925,1.15,2.28,1.11],[75.107,6.86,0.675,1.15,2.28,1.11],[75.107,6.86,1.925,1.15,2.28,1.11],[75.107,9.21,0.675,1.15,2.28,1.11],[75.107,9.21,1.925,1.15,2.28,1.11],[75.107,11.56,0.675,1.15,2.28,1.11],[75.107,11.56,1.925,1.15,2.28,1.11],[75.107,13.91,0.675,1.15,2.28,1.11],[75.107,13.91,1.925,1.15,2.28,1.11],[75.107,16.26,0.675,1.15,2.28,1.11],[75.107,16.26,1.925,1.15,2.28,1.11],[73.897,2.16,0.675,1.15,2.28,1.11],[73.897,2.16,1.925,1.15,2.28,1.11],[73.897,4.51,0.675,1.15,2.28,1.11],[73.897,4.51,1.925,1.15,2.28,1.11],[73.897,6.86,0.675,1.15,2.28,1.11],[73.897,6.86,1.925,1.15,2.28,1.11],[73.897,9.21,0.675,1.15,2.28,1.11],[73.897,9.21,1.925,1.15,2.28,1.11],[73.897,11.56,0.675,1.15,2.28,1.11],[73.897,11.56,1.925,1.15,2.28,1.11],[73.897,13.91,0.675,1.15,2.28,1.11],[73.897,13.91,1.925,1.15,2.28,1.11],[73.897,16.26,0.675,1.15,2.28,1.11],[73.897,16.26,1.925,1.15,2.28,1.11],[72.687,2.16,0.675,1.15,2.28,1.11],[72.687,2.16,1.925,1.15,2.28,1.11],[72.687,4.51,0.675,1.15,2.28,1.11],[72.687,4.51,1.925,1.15,2.28,1.11],[72.687,6.86,0.675,1.15,2.28,1.11],[72.687,6.86,1.925,1.15,2.28,1.11],[72.687,9.21,0.675,1.15,2.28,1.11],[72.687,9.21,1.925,1.15,2.28,1.11]]},{"name":"pv_Suntech","color":"#fdd835","opacity":1.0,"boxes":[[52.117,18.24,0.625,1.15,1.96,1.01],[52.117,18.24,1.775,1.15,1.96,1.01],[50.907,2.0,0.625,1.15,1.96,1.01],[50.907,2.0,1.775,1.15,1.96,1.01],[50.907,4.03,0.625,1.15,1.96,1.01],[50.907,4.03,1.775,1.15,1.96,1.01],[50.907,6.06,0.625,1.15,1.96,1.01],[50.907,6.06,1.775,1.15,1.96,1.01],[50.907,8.09,0.625,1.15,1.96,1.01],[50.907,8.09,1.775,1.15,1.96,1.01],[50.907,10.12,0.625,1.15,1.96,1.01],[50.907,10.12,1.775,1.15,1.96,1.01],[50.907,12.15,0.625,1.15,1.96,1.01],[50.907,12.15,1.775,1.15,1.96,1.01]]},{"name":"pv_Reject","color":"#e53935","opacity":1.0,"boxes":[[50.907,14.18,0.62,1.15,1.96,1.0],[50.907,14.18,1.76,1.15,1.96,1.0],[50.907,16.21,0.62,1.15,1.96,1.0],[50.907,16.21,1.76,1.15,1.96,1.0],[50.907,18.24,0.62,1.15,1.96,1.0],[50.907,18.24,1.76,1.15,1.96,1.0],[49.697,2.0,0.62,1.15,1.96,1.0],[49.697,2.0,1.76,1.15,1.96,1.0],[49.697,4.03,0.62,1.15,1.96,1.0],[49.697,4.03,1.76,1.15,1.96,1.0]]},{"name":"pv_Resun","color":"#ffee58","opacity":1.0,"boxes":[[71.477,2.15,0.665,1.15,2.26,1.09],[71.477,4.48,0.665,1.15,2.26,1.09]]},{"name":"pv_Astron","color":"#ffee58","opacity":1.0,"boxes":[[72.687,11.55,0.625,1.15,2.26,1.01],[72.687,13.88,0.625,1.15,2.26,1.01],[72.687,16.21,0.625,1.15,2.26,1.01]]},{"name":"pv_Sample","color":"#9e9e9e","opacity":1.0,"boxes":[[71.477,16.975,0.165,1.15,1.99,0.09]]},{"name":"pallet_wood","color":"#a47148","opacity":1.0,"boxes":[[76.317,2.16,0.06,1.19,2.32,0.12],[76.317,2.16,1.31,1.19,2.32,0.12],[76.317,4.51,0.06,1.19,2.32,0.12],[76.317,4.51,1.31,1.19,2.32,0.12],[76.317,6.86,0.06,1.19,2.32,0.12],[76.317,6.86,1.31,1.19,2.32,0.12],[76.317,9.21,0.06,1.19,2.32,0.12],[76.317,9.21,1.31,1.19,2.32,0.12],[76.317,11.56,0.06,1.19,2.32,0.12],[76.317,11.56,1.31,1.19,2.32,0.12],[76.317,13.91,0.06,1.19,2.32,0.12],[76.317,13.91,1.31,1.19,2.32,0.12],[76.317,16.26,0.06,1.19,2.32,0.12],[76.317,16.26,1.31,1.19,2.32,0.12],[75.107,2.16,0.06,1.19,2.32,0.12],[75.107,2.16,1.31,1.19,2.32,0.12],[75.107,4.51,0.06,1.19,2.32,0.12],[75.107,4.51,1.31,1.19,2.32,0.12],[75.107,6.86,0.06,1.19,2.32,0.12],[75.107,6.86,1.31,1.19,2.32,0.12],[75.107,9.21,0.06,1.19,2.32,0.12],[75.107,9.21,1.31,1.19,2.32,0.12],[75.107,11.56,0.06,1.19,2.32,0.12],[75.107,11.56,1.31,1.19,2.32,0.12],[75.107,13.91,0.06,1.19,2.32,0.12],[75.107,13.91,1.31,1.19,2.32,0.12],[75.107,16.26,0.06,1.19,2.32,0.12],[75.107,16.26,1.31,1.19,2.32,0.12],[73.897,2.16,0.06,1.19,2.32,0.12],[73.897,2.16,1.31,1.19,2.32,0.12],[73.897,4.51,0.06,1.19,2.32,0.12],[73.897,4.51,1.31,1.19,2.32,0.12],[73.897,6.86,0.06,1.19,2.32,0.12],[73.897,6.86,1.31,1.19,2.32,0.12],[73.897,9.21,0.06,1.19,2.32,0.12],[73.897,9.21,1.31,1.19,2.32,0.12],[73.897,11.56,0.06,1.19,2.32,0.12],[73.897,11.56,1.31,1.19,2.32,0.12],[73.897,13.91,0.06,1.19,2.32,0.12],[73.897,13.91,1.31,1.19,2.32,0.12],[73.897,16.26,0.06,1.19,2.32,0.12],[73.897,16.26,1.31,1.19,2.32,0.12],[72.687,2.16,0.06,1.19,2.32,0.12],[72.687,2.16,1.31,1.19,2.32,0.12],[72.687,4.51,0.06,1.19,2.32,0.12],[72.687,4.51,1.31,1.19,2.32,0.12],[72.687,6.86,0.06,1.19,2.32,0.12],[72.687,6.86,1.31,1.19,2.32,0.12],[72.687,9.21,0.06,1.19,2.32,0.12],[72.687,9.21,1.31,1.19,2.32,0.12],[72.687,11.55,0.06,1.19,2.3,0.12],[72.687,13.88,0.06,1.19,2.3,0.12],[72.687,16.21,0.06,1.19,2.3,0.12],[71.477,2.15,0.06,1.19,2.3,0.12],[71.477,4.48,0.06,1.19,2.3,0.12],[71.477,6.675,0.06,1.19,2.03,0.12],[71.477,6.675,1.21,1.19,2.03,0.12],[71.477,8.735,0.06,1.19,2.03,0.12],[71.477,8.735,1.21,1.19,2.03,0.12],[71.477,10.795,0.06,1.19,2.03,0.12],[71.477,10.795,1.21,1.19,2.03,0.12],[71.477,12.855,0.06,1.19,2.03,0.12],[71.477,12.855,1.21,1.19,2.03,0.12],[71.477,14.915,0.06,1.19,2.03,0.12],[71.477,16.975,0.06,1.19,2.03,0.12],[70.267,2.0,0.06,1.19,2.0,0.12],[70.267,2.0,1.2,1.19,2.0,0.12],[70.267,4.03,0.06,1.19,2.0,0.12],[70.267,4.03,1.2,1.19,2.0,0.12],[70.267,6.06,0.06,1.19,2.0,0.12],[70.267,6.06,1.2,1.19,2.0,0.12],[70.267,8.09,0.06,1.19,2.0,0.12],[70.267,8.09,1.2,1.19,2.0,0.12],[70.267,10.12,0.06,1.19,2.0,0.12],[70.267,10.12,1.2,1.19,2.0,0.12],[70.267,12.15,0.06,1.19,2.0,0.12],[70.267,12.15,1.2,1.19,2.0,0.12],[70.267,14.18,0.06,1.19,2.0,0.12],[70.267,14.18,1.2,1.19,2.0,0.12],[70.267,16.21,0.06,1.19,2.0,0.12],[70.267,16.21,1.2,1.19,2.0,0.12],[70.267,18.24,0.06,1.19,2.0,0.12],[70.267,18.24,1.2,1.19,2.0,0.12],[69.057,2.0,0.06,1.19,2.0,0.12],[69.057,2.0,1.2,1.19,2.0,0.12],[69.057,4.03,0.06,1.19,2.0,0.12],[69.057,4.03,1.2,1.19,2.0,0.12],[69.057,6.06,0.06,1.19,2.0,0.12],[69.057,6.06,1.2,1.19,2.0,0.12],[69.057,8.09,0.06,1.19,2.0,0.12],[69.057,8.09,1.2,1.19,2.0,0.12],[69.057,10.12,0.06,1.19,2.0,0.12],[69.057,10.12,1.2,1.19,2.0,0.12],[69.057,12.15,0.06,1.19,2.0,0.12],[69.057,12.15,1.2,1.19,2.0,0.12],[69.057,14.18,0.06,1.19,2.0,0.12],[69.057,14.18,1.2,1.19,2.0,0.12],[69.057,16.21,0.06,1.19,2.0,0.12],[69.057,16.21,1.2,1.19,2.0,0.12],[69.057,18.24,0.06,1.19,2.0,0.12],[69.057,18.24,1.2,1.19,2.0,0.12],[67.847,2.3,0.06,1.19,2.0,0.12],[67.847,2.3,1.2,1.19,2.0,0.12],[67.847,4.33,0.06,1.19,2.0,0.12],[67.847,4.33,1.2,1.19,2.0,0.12],[67.847,6.36,0.06,1.19,2.0,0.12],[67.847,6.36,1.2,1.19,2.0,0.12],[67.847,8.39,0.06,1.19,2.0,0.12],[67.847,8.39,1.2,1.19,2.0,0.12],[67.847,10.42,0.06,1.19,2.0,0.12],[67.847,10.42,1.2,1.19,2.0,0.12],[67.847,12.45,0.06,1.19,2.0,0.12],[67.847,12.45,1.2,1.19,2.0,0.12],[67.847,14.48,0.06,1.19,2.0,0.12],[67.847,14.48,1.2,1.19,2.0,0.12],[67.847,16.51,0.06,1.19,2.0,0.12],[67.847,16.51,1.2,1.19,2.0,0.12],[66.637,2.3,0.06,1.19,2.0,0.12],[66.637,2.3,1.2,1.19,2.0,0.12],[66.637,4.33,0.06,1.19,2.0,0.12],[66.637,4.33,1.2,1.19,2.0,0.12],[66.637,6.36,0.06,1.19,2.0,0.12],[66.637,6.36,1.2,1.19,2.0,0.12],[66.637,8.39,0.06,1.19,2.0,0.12],[66.637,8.39,1.2,1.19,2.0,0.12],[66.637,10.42,0.06,1.19,2.0,0.12],[66.637,10.42,1.2,1.19,2.0,0.12],[66.637,12.45,0.06,1.19,2.0,0.12],[66.637,12.45,1.2,1.19,2.0,0.12],[66.637,14.48,0.06,1.19,2.0,0.12],[66.637,14.48,1.2,1.19,2.0,0.12],[66.637,16.51,0.06,1.19,2.0,0.12],[66.637,16.51,1.2,1.19,2.0,0.12],[65.427,2.3,0.06,1.19,2.0,0.12],[65.427,2.3,1.2,1.19,2.0,0.12],[65.427,4.33,0.06,1.19,2.0,0.12],[65.427,4.33,1.2,1.19,2.0,0.12],[65.427,6.36,0.06,1.19,2.0,0.12],[65.427,6.36,1.2,1.19,2.0,0.12],[65.427,8.39,0.06,1.19,2.0,0.12],[65.427,8.39,1.2,1.19,2.0,0.12],[65.427,10.42,0.06,1.19,2.0,0.12],[65.427,10.42,1.2,1.19,2.0,0.12],[65.427,12.45,0.06,1.19,2.0,0.12],[65.427,12.45,1.2,1.19,2.0,0.12],[65.427,14.48,0.06,1.19,2.0,0.12],[65.427,14.48,1.2,1.19,2.0,0.12],[65.427,16.51,0.06,1.19,2.0,0.12],[65.427,16.51,1.2,1.19,2.0,0.12],[64.217,2.0,0.06,1.19,2.0,0.12],[64.217,2.0,1.2,1.19,2.0,0.12],[64.217,4.03,0.06,1.19,2.0,0.12],[64.217,4.03,1.2,1.19,2.0,0.12],[64.217,6.06,0.06,1.19,2.0,0.12],[64.217,6.06,1.2,1.19,2.0,0.12],[64.217,8.09,0.06,1.19,2.0,0.12],[64.217,8.09,1.2,1.19,2.0,0.12],[64.217,10.12,0.06,1.19,2.0,0.12],[64.217,10.12,1.2,1.19,2.0,0.12],[64.217,12.15,0.06,1.19,2.0,0.12],[64.217,12.15,1.2,1.19,2.0,0.12],[64.217,14.18,0.06,1.19,2.0,0.12],[64.217,14.18,1.2,1.19,2.0,0.12],[64.217,16.21,0.06,1.19,2.0,0.12],[64.217,16.21,1.2,1.19,2.0,0.12],[64.217,18.24,0.06,1.19,2.0,0.12],[64.217,18.24,1.2,1.19,2.0,0.12],[63.007,2.0,0.06,1.19,2.0,0.12],[63.007,2.0,1.2,1.19,2.0,0.12],[63.007,6.03,0.06,1.19,2.0,0.12],[63.007,6.03,1.2,1.19,2.0,0.12],[63.007,8.06,0.06,1.19,2.0,0.12],[63.007,8.06,1.2,1.19,2.0,0.12],[63.007,11.99,0.06,1.19,2.0,0.12],[63.007,11.99,1.2,1.19,2.0,0.12],[63.007,14.02,0.06,1.19,2.0,0.12],[63.007,14.02,1.2,1.19,2.0,0.12],[63.007,18.05,0.06,1.19,2.0,0.12],[63.007,18.05,1.2,1.19,2.0,0.12],[61.797,2.3,0.06,1.19,2.0,0.12],[61.797,2.3,1.2,1.19,2.0,0.12],[61.797,4.33,0.06,1.19,2.0,0.12],[61.797,4.33,1.2,1.19,2.0,0.12],[61.797,6.36,0.06,1.19,2.0,0.12],[61.797,6.36,1.2,1.19,2.0,0.12],[61.797,8.39,0.06,1.19,2.0,0.12],[61.797,8.39,1.2,1.19,2.0,0.12],[61.797,10.42,0.06,1.19,2.0,0.12],[61.797,10.42,1.2,1.19,2.0,0.12],[61.797,12.45,0.06,1.19,2.0,0.12],[61.797,12.45,1.2,1.19,2.0,0.12],[61.797,14.48,0.06,1.19,2.0,0.12],[61.797,14.48,1.2,1.19,2.0,0.12],[61.797,16.51,0.06,1.19,2.0,0.12],[61.797,16.51,1.2,1.19,2.0,0.12],[60.587,2.3,0.06,1.19,2.0,0.12],[60.587,2.3,1.2,1.19,2.0,0.12],[60.587,4.33,0.06,1.19,2.0,0.12],[60.587,4.33,1.2,1.19,2.0,0.12],[60.587,6.36,0.06,1.19,2.0,0.12],[60.587,6.36,1.2,1.19,2.0,0.12],[60.587,8.39,0.06,1.19,2.0,0.12],[60.587,8.39,1.2,1.19,2.0,0.12],[60.587,10.42,0.06,1.19,2.0,0.12],[60.587,10.42,1.2,1.19,2.0,0.12],[60.587,12.45,0.06,1.19,2.0,0.12],[60.587,12.45,1.2,1.19,2.0,0.12],[60.587,14.48,0.06,1.19,2.0,0.12],[60.587,14.48,1.2,1.19,2.0,0.12],[60.587,16.51,0.06,1.19,2.0,0.12],[60.587,16.51,1.2,1.19,2.0,0.12],[59.377,2.3,0.06,1.19,2.0,0.12],[59.377,2.3,1.2,1.19,2.0,0.12],[59.377,4.33,0.06,1.19,2.0,0.12],[59.377,4.33,1.2,1.19,2.0,0.12],[59.377,6.36,0.06,1.19,2.0,0.12],[59.377,6.36,1.2,1.19,2.0,0.12],[59.377,8.39,0.06,1.19,2.0,0.12],[59.377,8.39,1.2,1.19,2.0,0.12],[59.377,10.42,0.06,1.19,2.0,0.12],[59.377,10.42,1.2,1.19,2.0,0.12],[59.377,12.45,0.06,1.19,2.0,0.12],[59.377,12.45,1.2,1.19,2.0,0.12],[59.377,14.48,0.06,1.19,2.0,0.12],[59.377,14.48,1.2,1.19,2.0,0.12],[59.377,16.51,0.06,1.19,2.0,0.12],[59.377,16.51,1.2,1.19,2.0,0.12],[58.167,2.0,0.06,1.19,2.0,0.12],[58.167,2.0,1.2,1.19,2.0,0.12],[58.167,4.03,0.06,1.19,2.0,0.12],[58.167,4.03,1.2,1.19,2.0,0.12],[58.167,6.06,0.06,1.19,2.0,0.12],[58.167,6.06,1.2,1.19,2.0,0.12],[58.167,8.09,0.06,1.19,2.0,0.12],[58.167,8.09,1.2,1.19,2.0,0.12],[58.167,10.12,0.06,1.19,2.0,0.12],[58.167,10.12,1.2,1.19,2.0,0.12],[58.167,12.15,0.06,1.19,2.0,0.12],[58.167,12.15,1.2,1.19,2.0,0.12],[58.167,14.18,0.06,1.19,2.0,0.12],[58.167,14.18,1.2,1.19,2.0,0.12],[58.167,16.21,0.06,1.19,2.0,0.12],[58.167,16.21,1.2,1.19,2.0,0.12],[58.167,18.24,0.06,1.19,2.0,0.12],[58.167,18.24,1.2,1.19,2.0,0.12],[56.957,2.0,0.06,1.19,2.0,0.12],[56.957,2.0,1.2,1.19,2.0,0.12],[56.957,4.03,0.06,1.19,2.0,0.12],[56.957,4.03,1.2,1.19,2.0,0.12],[56.957,6.06,0.06,1.19,2.0,0.12],[56.957,6.06,1.2,1.19,2.0,0.12],[56.957,8.09,0.06,1.19,2.0,0.12],[56.957,8.09,1.2,1.19,2.0,0.12],[56.957,10.12,0.06,1.19,2.0,0.12],[56.957,10.12,1.2,1.19,2.0,0.12],[56.957,12.15,0.06,1.19,2.0,0.12],[56.957,12.15,1.2,1.19,2.0,0.12],[56.957,14.18,0.06,1.19,2.0,0.12],[56.957,14.18,1.2,1.19,2.0,0.12],[56.957,16.21,0.06,1.19,2.0,0.12],[56.957,16.21,1.2,1.19,2.0,0.12],[56.957,18.24,0.06,1.19,2.0,0.12],[56.957,18.24,1.2,1.19,2.0,0.12],[55.747,2.0,0.06,1.19,2.0,0.12],[55.747,2.0,1.2,1.19,2.0,0.12],[55.747,4.03,0.06,1.19,2.0,0.12],[55.747,4.03,1.2,1.19,2.0,0.12],[55.747,6.06,0.06,1.19,2.0,0.12],[55.747,6.06,1.2,1.19,2.0,0.12],[55.747,8.09,0.06,1.19,2.0,0.12],[55.747,8.09,1.2,1.19,2.0,0.12],[55.747,10.12,0.06,1.19,2.0,0.12],[55.747,10.12,1.2,1.19,2.0,0.12],[55.747,12.15,0.06,1.19,2.0,0.12],[55.747,12.15,1.2,1.19,2.0,0.12],[55.747,14.18,0.06,1.19,2.0,0.12],[55.747,14.18,1.2,1.19,2.0,0.12],[55.747,16.21,0.06,1.19,2.0,0.12],[55.747,16.21,1.2,1.19,2.0,0.12],[55.747,18.24,0.06,1.19,2.0,0.12],[55.747,18.24,1.2,1.19,2.0,0.12],[54.537,2.0,0.06,1.19,2.0,0.12],[54.537,2.0,1.2,1.19,2.0,0.12],[54.537,4.03,0.06,1.19,2.0,0.12],[54.537,4.03,1.2,1.19,2.0,0.12],[54.537,6.06,0.06,1.19,2.0,0.12],[54.537,6.06,1.2,1.19,2.0,0.12],[54.537,8.09,0.06,1.19,2.0,0.12],[54.537,8.09,1.2,1.19,2.0,0.12],[54.537,10.12,0.06,1.19,2.0,0.12],[54.537,10.12,1.2,1.19,2.0,0.12],[54.537,12.15,0.06,1.19,2.0,0.12],[54.537,12.15,1.2,1.19,2.0,0.12],[54.537,14.18,0.06,1.19,2.0,0.12],[54.537,14.18,1.2,1.19,2.0,0.12],[54.537,16.21,0.06,1.19,2.0,0.12],[54.537,16.21,1.2,1.19,2.0,0.12],[54.537,18.24,0.06,1.19,2.0,0.12],[54.537,18.24,1.2,1.19,2.0,0.12],[53.327,2.0,0.06,1.19,2.0,0.12],[53.327,2.0,1.2,1.19,2.0,0.12],[53.327,4.03,0.06,1.19,2.0,0.12],[53.327,4.03,1.2,1.19,2.0,0.12],[53.327,6.06,0.06,1.19,2.0,0.12],[53.327,6.06,1.2,1.19,2.0,0.12],[53.327,8.09,0.06,1.19,2.0,0.12],[53.327,8.09,1.2,1.19,2.0,0.12],[53.327,10.12,0.06,1.19,2.0,0.12],[53.327,10.12,1.2,1.19,2.0,0.12],[53.327,12.15,0.06,1.19,2.0,0.12],[53.327,12.15,1.2,1.19,2.0,0.12],[53.327,14.18,0.06,1.19,2.0,0.12],[53.327,14.18,1.2,1.19,2.0,0.12],[53.327,16.21,0.06,1.19,2.0,0.12],[53.327,16.21,1.2,1.19,2.0,0.12],[53.327,18.24,0.06,1.19,2.0,0.12],[53.327,18.24,1.2,1.19,2.0,0.12],[52.117,2.0,0.06,1.19,2.0,0.12],[52.117,2.0,1.2,1.19,2.0,0.12],[52.117,4.03,0.06,1.19,2.0,0.12],[52.117,4.03,1.2,1.19,2.0,0.12],[52.117,6.06,0.06,1.19,2.0,0.12],[52.117,6.06,1.2,1.19,2.0,0.12],[52.117,8.09,0.06,1.19,2.0,0.12],[52.117,8.09,1.2,1.19,2.0,0.12],[52.117,10.12,0.06,1.19,2.0,0.12],[52.117,10.12,1.2,1.19,2.0,0.12],[52.117,12.15,0.06,1.19,2.0,0.12],[52.117,12.15,1.2,1.19,2.0,0.12],[52.117,14.18,0.06,1.19,2.0,0.12],[52.117,14.18,1.2,1.19,2.0,0.12],[52.117,16.21,0.06,1.19,2.0,0.12],[52.117,16.21,1.2,1.19,2.0,0.12],[52.117,18.24,0.06,1.19,2.0,0.12],[52.117,18.24,1.21,1.19,2.0,0.12],[50.907,2.0,0.06,1.19,2.0,0.12],[50.907,2.0,1.21,1.19,2.0,0.12],[50.907,4.03,0.06,1.19,2.0,0.12],[50.907,4.03,1.21,1.19,2.0,0.12],[50.907,6.06,0.06,1.19,2.0,0.12],[50.907,6.06,1.21,1.19,2.0,0.12],[50.907,8.09,0.06,1.19,2.0,0.12],[50.907,8.09,1.21,1.19,2.0,0.12],[50.907,10.12,0.06,1.19,2.0,0.12],[50.907,10.12,1.21,1.19,2.0,0.12],[50.907,12.15,0.06,1.19,2.0,0.12],[50.907,12.15,1.21,1.19,2.0,0.12],[50.907,14.18,0.06,1.19,2.0,0.12],[50.907,14.18,1.2,1.19,2.0,0.12],[50.907,16.21,0.06,1.19,2.0,0.12],[50.907,16.21,1.2,1.19,2.0,0.12],[50.907,18.24,0.06,1.19,2.0,0.12],[50.907,18.24,1.2,1.19,2.0,0.12],[49.697,2.0,0.06,1.19,2.0,0.12],[49.697,2.0,1.2,1.19,2.0,0.12],[49.697,4.03,0.06,1.19,2.0,0.12],[49.697,4.03,1.2,1.19,2.0,0.12],[49.697,6.06,0.06,1.19,2.0,0.12],[49.697,6.06,1.2,1.19,2.0,0.12],[49.697,8.09,0.06,1.19,2.0,0.12],[49.697,8.09,1.2,1.19,2.0,0.12],[49.697,10.12,0.06,1.19,2.0,0.12],[49.697,10.12,1.2,1.19,2.0,0.12],[49.697,12.15,0.06,1.19,2.0,0.12],[49.697,12.15,1.2,1.19,2.0,0.12],[49.697,14.18,0.06,1.19,2.0,0.12],[49.697,14.18,1.2,1.19,2.0,0.12],[49.697,16.21,0.06,1.19,2.0,0.12],[49.697,16.21,1.2,1.19,2.0,0.12],[49.697,18.09,0.06,1.19,1.7,0.12],[49.697,18.09,1.21,1.19,1.7,0.12],[48.487,1.85,0.06,1.19,1.7,0.12],[48.487,1.85,1.21,1.19,1.7,0.12],[48.487,3.58,0.06,1.19,1.7,0.12],[48.487,3.58,1.21,1.19,1.7,0.12],[48.487,5.31,0.06,1.19,1.7,0.12],[48.487,5.31,1.21,1.19,1.7,0.12],[48.487,7.04,0.06,1.19,1.7,0.12],[48.487,7.04,1.21,1.19,1.7,0.12],[48.487,8.77,0.06,1.19,1.7,0.12],[48.487,8.77,1.21,1.19,1.7,0.12],[48.487,10.5,0.06,1.19,1.7,0.12],[48.487,10.5,1.21,1.19,1.7,0.12],[48.487,12.23,0.06,1.19,1.7,0.12],[48.487,12.23,1.21,1.19,1.7,0.12],[48.487,13.96,0.06,1.19,1.7,0.12],[48.487,13.96,1.21,1.19,1.7,0.12],[48.487,15.69,0.06,1.19,1.7,0.12],[48.487,15.69,1.21,1.19,1.7,0.12],[48.487,17.42,0.06,1.19,1.7,0.12],[48.487,17.42,1.21,1.19,1.7,0.12],[47.277,1.85,0.06,1.19,1.7,0.12],[47.277,1.85,1.21,1.19,1.7,0.12],[47.277,3.58,0.06,1.19,1.7,0.12],[47.277,3.58,1.21,1.19,1.7,0.12],[47.277,5.91,0.06,1.19,1.7,0.12],[47.277,5.91,1.21,1.19,1.7,0.12],[47.277,7.64,0.06,1.19,1.7,0.12],[47.277,7.64,1.21,1.19,1.7,0.12],[47.277,9.37,0.06,1.19,1.7,0.12],[47.277,9.37,1.21,1.19,1.7,0.12],[47.277,11.9,0.06,1.19,1.7,0.12],[47.277,11.9,1.21,1.19,1.7,0.12],[47.277,13.63,0.06,1.19,1.7,0.12],[47.277,13.63,1.21,1.19,1.7,0.12],[47.277,15.36,0.06,1.19,1.7,0.12],[47.277,15.36,1.21,1.19,1.7,0.12],[47.277,17.89,0.06,1.19,1.7,0.12],[47.277,17.89,1.21,1.19,1.7,0.12],[46.067,1.85,0.06,1.19,1.7,0.12],[46.067,1.85,1.21,1.19,1.7,0.12],[46.067,3.58,0.06,1.19,1.7,0.12],[46.067,3.58,1.21,1.19,1.7,0.12],[46.067,5.31,0.06,1.19,1.7,0.12],[46.067,5.31,1.21,1.19,1.7,0.12],[46.067,7.04,0.06,1.19,1.7,0.12],[46.067,7.04,1.21,1.19,1.7,0.12],[46.067,8.77,0.06,1.19,1.7,0.12],[46.067,8.77,1.21,1.19,1.7,0.12],[46.067,10.5,0.06,1.19,1.7,0.12],[46.067,10.5,1.21,1.19,1.7,0.12],[46.067,12.23,0.06,1.19,1.7,0.12],[46.067,12.23,1.21,1.19,1.7,0.12],[46.067,13.96,0.06,1.19,1.7,0.12],[46.067,13.96,1.21,1.19,1.7,0.12],[46.067,15.69,0.06,1.19,1.7,0.12],[46.067,15.69,1.21,1.19,1.7,0.12]]}],"labels":[{"t":"SECTION 1  36.04 x 18.33 m  =  630.1 m\u00b2","p":[19.019999999999996,10.165,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 2 - SOLAR PANELS: 217 DOUBLE PALLETS","p":[58.931,10.165,4.0],"c":"#0d47a1","w":1.5},{"t":"SECTION 3  36.04 x 18.33 m  =  660.6 m\u00b2","p":[19.019999999999996,29.494999999999997,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 4  35.98 x 18.33 m  =  659.6 m\u00b2","p":[58.931,29.494999999999997,1.2],"c":"#0d47a1","w":1.5},{"t":"LOADING / UNLOADING 10 x 10","p":[38.989999999999995,6.0,2.5],"c":"#b85c00","w":1.2},{"t":"AISLE 1.00 m","p":[18,19.83,0.8],"c":"#8a6d00","w":1.0},{"t":"FORKLIFT AISLE 3.90 m","p":[38.989999999999995,30,0.8],"c":"#8a6d00","w":1.1},{"t":"ENTRY D3","p":[38.989999999999995,-1.0,6.0],"c":"#2e7d32","w":1.3},{"t":"D1","p":[7.75,-1.0,6.0],"c":"#2e7d32"},{"t":"D2","p":[23.590000000000003,-1.0,6.0],"c":"#2e7d32"},{"t":"D4","p":[54.989999999999995,-1.0,6.0],"c":"#2e7d32"},{"t":"D5","p":[70.672,-1.0,6.0],"c":"#2e7d32"}]}</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view = $('#view'), canvas = $('#c');
+if (!window.THREE || !THREE.OrbitControls) {
+  view.insertAdjacentHTML('beforeend', '<div class="empty" style="position:absolute;inset:auto 16px 50% 16px;background:var(--panel)"><strong>ما قدرت أحمّل محرك العرض ثلاثي الأبعاد</strong>تأكد من اتصال الإنترنت ثم أعد فتح الصفحة.</div>');
+  throw new Error('three.js failed to load');
+}
+const S = JSON.parse($('#scene-data').textContent);
+const L = S.L, W = S.W, cx = L / 2, cy = W / 2;
+const P = (x, y, z) => new THREE.Vector3(x - cx, z, -(y - cy));
+const r4 = v => Math.round(v * 1e4) / 1e4;
+
+/* ---------- item catalogue (metres: length, width, height) ---------- */
+const TYPES = {
+  rack:    {n: 'رف تخزين طبالي', d: [8.1, 1.1, 6], c: '#1f5fa8', lv: 4},
+  shelf:   {n: 'رف أرفف', d: [2, 0.6, 2.4], c: '#8d99a3', lv: 5},
+  loaded:  {n: 'طبلية محمّلة', d: [1.2, 1.0, 1.5], c: '#5b8def'},
+  pallet:  {n: 'طبلية فاضية', d: [1.2, 1.0, 0.15], c: '#a47148'},
+  box:     {n: 'كرتون', d: [0.6, 0.4, 0.4], c: '#c49a6c'},
+  table:   {n: 'طاولة عمل', d: [2, 0.8, 0.9], c: '#6d7b86'},
+  c20:     {n: 'حاوية 20 قدم', d: [6.06, 2.44, 2.59], c: '#b5452c'},
+  c40:     {n: 'حاوية 40 قدم', d: [12.19, 2.44, 2.59], c: '#2f6e8e'},
+  cabin:   {n: 'كرفان / مكتب', d: [6, 3, 2.8], c: '#e9ecee'},
+  tank:    {n: 'خزان', d: [2, 2, 2.5], c: '#9aa3ab'},
+  wall:    {n: 'حاجز / جدار', d: [5, 0.15, 2.5], c: '#d9d6cc'},
+  zone:    {n: 'منطقة أرضية', d: [6, 4, 0], c: '#26a69a'},
+  forklift:{n: 'رافعة شوكية', d: [3.2, 1.2, 2.2], c: '#f5a300'},
+  person:  {n: 'شخص (للمقياس)', d: [0.5, 0.35, 1.75], c: '#37474f'},
+  custom:  {n: 'مجسم مخصص', d: [2, 1, 1], c: '#7e57c2'},
+};
+const STORE = t => t === 'rack' || t === 'shelf';
+const SMALL = t => ['loaded', 'pallet', 'box', 'person', 'table'].includes(t);
+const hOf = it => it.t === 'zone' ? 0.012 : it.H;
+
+/* ---------- state ---------- */
+let items = [], sel = null, unit = 'm', snap = 0.05, mode = '3d', addType = 'rack', planId = null;
+const layers = {walls: true, stock: true, floor: true, grid: true, names: true, labels: true};
+const LAYER_NAMES = {walls: 'الجدران', stock: 'البضاعة الحالية (السولار)', floor: 'تخطيط الأرضية والممرات', grid: 'شبكة متر بمتر', names: 'أسماء العناصر', labels: 'لوحات الأقسام'};
+let uidN = Date.now() % 1e6;
+const uid = () => 'i' + (uidN++).toString(36);
+const byId = id => items.find(i => i.id === id);
+
+/* ---------- numbers & units ---------- */
+function num(s) {
+  if (typeof s !== 'string') return NaN;
+  s = s.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g, '.');
+  return s === '' ? NaN : Number(s);
+}
+const toM = v => unit === 'cm' ? v / 100 : v;
+const fld = v => unit === 'cm' ? String(Math.round(v * 1000) / 10) : String(Math.round(v * 1000) / 1000);
+const fu = v => unit === 'cm' ? `${Math.round(v * 100)} سم` : `${v.toFixed(2)} م`;
+const uName = () => unit === 'cm' ? 'سم' : 'م';
+const nf = new Intl.NumberFormat('en-US', {maximumFractionDigits: 1});
+
+/* ---------- footprints & geometry checks (plan coords, metres) ---------- */
+function ext(it) { const a = it.r * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return [it.L / 2 * c + it.W / 2 * s, it.L / 2 * s + it.W / 2 * c]; }
+function box2(it) { const [hx, hy] = ext(it); return {x0: it.x - hx, x1: it.x + hx, y0: it.y - hy, y1: it.y + hy, z0: it.z, z1: it.z + hOf(it), n: it.n}; }
+function obbOf(it) { const a = it.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return {cx: it.x, cy: it.y, ax: [[c, s], [-s, c]], h: [it.L / 2, it.W / 2]}; }
+const ov = (a, b, e = 1e-3) => a.x0 < b.x1 - e && b.x0 < a.x1 - e && a.y0 < b.y1 - e && b.y0 < a.y1 - e;
+const ovz = (a, b, e = 1e-3) => a.z0 < b.z1 - e && b.z0 < a.z1 - e;
+const inside = (a, b) => a.x0 >= b.x0 - 0.05 && a.x1 <= b.x1 + 0.05 && a.y0 >= b.y0 - 0.05 && a.y1 <= b.y1 + 0.05;
+function sat(A, B) {
+  const dx = B.cx - A.cx, dy = B.cy - A.cy;
+  for (const R of [A, B]) for (const [ux, uy] of R.ax) {
+    const ra = A.h[0] * Math.abs(A.ax[0][0] * ux + A.ax[0][1] * uy) + A.h[1] * Math.abs(A.ax[1][0] * ux + A.ax[1][1] * uy);
+    const rb = B.h[0] * Math.abs(B.ax[0][0] * ux + B.ax[0][1] * uy) + B.h[1] * Math.abs(B.ax[1][0] * ux + B.ax[1][1] * uy);
+    if (Math.abs(dx * ux + dy * uy) >= ra + rb - 1e-3) return false;
+  }
+  return true;
+}
+const FLAT = n => /^(ground|slab|walkway|loading|aisle|mark|sec)/.test(n);
+const STOCK = n => n.startsWith('pv_') || n === 'pallet_wood' || n.startsWith('forklift');
+const baseName = n => n === 'column' ? 'عمود' : n.startsWith('pv_') ? 'ألواح سولار موجودة' : n === 'pallet_wood' ? 'طبليات موجودة' : n.startsWith('forklift') ? 'الرافعة الموجودة' : n === 'roof_beam' ? 'جسر السقف' : n === 'emerg_box' ? 'صندوق طوارئ' : n.startsWith('exit') ? 'باب طوارئ' : 'إطار باب';
+const baseObs = [];
+for (const g of S.groups) if (!FLAT(g.name) && !g.name.startsWith('wall')) for (const b of g.boxes) {
+  const o = {x0: b[0] - b[3] / 2, x1: b[0] + b[3] / 2, y0: b[1] - b[4] / 2, y1: b[1] + b[4] / 2, z0: b[2] - b[5] / 2, z1: b[2] + b[5] / 2, n: baseName(g.name), g: g.name, stock: STOCK(g.name)};
+  o.obb = {cx: b[0], cy: b[1], ax: [[1, 0], [0, 1]], h: [b[3] / 2, b[4] / 2]};
+  baseObs.push(o);
+}
+const ZONES = [];
+for (const g of S.groups) {
+  if (g.name === 'walkway') g.boxes.forEach(b => ZONES.push(zb(b, 'المسار المحيطي')));
+  if (g.name === 'loading') g.boxes.forEach(b => ZONES.push(zb(b, 'منطقة التحميل D3')));
+  if (g.name === 'aisle') g.boxes.forEach((b, i) => ZONES.push(zb(b, i ? 'ممر الرافعة D3' : 'الممر 1 م')));
+}
+function zb(b, n) { return {x0: b[0] - b[3] / 2, x1: b[0] + b[3] / 2, y0: b[1] - b[4] / 2, y1: b[1] + b[4] / 2, n}; }
+const SECS = [1, 2, 3, 4].map(k => {
+  const g = S.groups.find(g => g.name === 'sec' + k);
+  const rects = g ? g.boxes.map(b => zb(b, '')) : [];
+  return {k, color: g ? g.color : '#999', rects, area: rects.reduce((s, r) => s + (r.x1 - r.x0) * (r.y1 - r.y0), 0)};
+});
+const activeObs = () => baseObs.filter(o => layers.stock || !o.stock);
+
+function check(it) {
+  const r = {hit: [], zone: [], out: false};
+  const A = box2(it);
+  r.out = A.x0 < -1e-3 || A.y0 < -1e-3 || A.x1 > L + 1e-3 || A.y1 > W + 1e-3;
+  if (it.t === 'zone') return r;
+  const oa = obbOf(it), add = (arr, n) => { if (!arr.includes(n)) arr.push(n); };
+  for (const o of baseObs) { if (o.stock && !layers.stock) continue; if (ov(A, o) && ovz(A, o) && sat(oa, o.obb)) add(r.hit, o.n); }
+  for (const b of items) {
+    if (b === it || b.id === it.id || b.t === 'zone') continue;
+    const B = box2(b);
+    if (!ov(A, B) || !ovz(A, B)) continue;
+    if ((STORE(b.t) && inside(A, B)) || (STORE(it.t) && inside(B, A))) continue;
+    if (sat(oa, obbOf(b))) add(r.hit, b.n);
+  }
+  if (A.z0 < 0.5) for (const z of ZONES) if (ov(A, z)) add(r.zone, z.n);
+  return r;
+}
+let warns = new Map();
+function recheck() { warns = new Map(items.map(it => [it.id, check(it)])); items.forEach(it => setOutline(it.id)); }
+const isBad = id => { const w = warns.get(id); return !!w && (w.hit.length > 0 || w.out); };
+
+function clearance(it) {
+  const A = box2(it), obs = [];
+  for (const o of activeObs()) obs.push(o);
+  for (const b of items) if (b.id !== it.id && b.t !== 'zone') { const B = box2(b); if ((STORE(b.t) && inside(A, B)) || (STORE(it.t) && inside(B, A))) continue; obs.push(B); }
+  const yo = o => o.y1 > A.y0 + 1e-3 && o.y0 < A.y1 - 1e-3 && ovz(A, o);
+  const xo = o => o.x1 > A.x0 + 1e-3 && o.x0 < A.x1 - 1e-3 && ovz(A, o);
+  const res = {
+    xm: {d: A.x0, lo: A.y0, hi: A.y1, n: 'الجدار'}, xp: {d: L - A.x1, lo: A.y0, hi: A.y1, n: 'الجدار'},
+    ym: {d: A.y0, lo: A.x0, hi: A.x1, n: 'جدار البوابات'}, yp: {d: W - A.y1, lo: A.x0, hi: A.x1, n: 'الجدار الخلفي'},
+  };
+  for (const o of obs) {
+    if (yo(o)) {
+      if (o.x1 <= A.x0 + 1e-3 && A.x0 - o.x1 < res.xm.d) res.xm = {d: A.x0 - o.x1, lo: Math.max(A.y0, o.y0), hi: Math.min(A.y1, o.y1), n: o.n};
+      if (o.x0 >= A.x1 - 1e-3 && o.x0 - A.x1 < res.xp.d) res.xp = {d: o.x0 - A.x1, lo: Math.max(A.y0, o.y0), hi: Math.min(A.y1, o.y1), n: o.n};
+    }
+    if (xo(o)) {
+      if (o.y1 <= A.y0 + 1e-3 && A.y0 - o.y1 < res.ym.d) res.ym = {d: A.y0 - o.y1, lo: Math.max(A.x0, o.x0), hi: Math.min(A.x1, o.x1), n: o.n};
+      if (o.y0 >= A.y1 - 1e-3 && o.y0 - A.y1 < res.yp.d) res.yp = {d: o.y0 - A.y1, lo: Math.max(A.x0, o.x0), hi: Math.min(A.x1, o.x1), n: o.n};
+    }
+  }
+  return {A, res};
+}
+function levelTops(b) {
+  const lv = Math.max(1, b.lv || 1);
+  if (b.t === 'rack') return Array.from({length: lv}, (_, k) => b.z + (k + 1) * b.H / lv - 0.02);
+  if (lv === 1) return [b.z + b.H];
+  return Array.from({length: lv}, (_, k) => b.z + 0.1 + (b.H - 0.12) * k / (lv - 1) + 0.0125);
+}
+/* items stored in a rack or stacked on top of another item travel with it */
+function riders(it) {
+  const out = [], seen = new Set([it.id]), queue = [it];
+  while (queue.length) {
+    const b = queue.shift(), B = box2(b);
+    for (const c of items) {
+      if (seen.has(c.id) || c.t === 'zone' || b.t === 'zone') continue;
+      const C = box2(c);
+      const on = STORE(b.t) ? inside(C, B) && c.z >= b.z - 1e-3 : ov(C, B) && Math.abs(C.z0 - B.z1) < 0.02;
+      if (on) { seen.add(c.id); out.push(c); queue.push(c); }
+    }
+  }
+  return out;
+}
+function shiftRiders(list, dx, dy) { for (const c of list) { c.x = r4(c.x + dx); c.y = r4(c.y + dy); place(c); } }
+function dropZ(it) {
+  const A = box2(it); let best = 0;
+  for (const o of activeObs()) if (ov(A, o) && o.z1 <= it.z + 1e-3) best = Math.max(best, o.z1);
+  for (const b of items) {
+    if (b.id === it.id || b.t === 'zone') continue;
+    const B = box2(b); if (!ov(A, B)) continue;
+    if (STORE(b.t) && inside(A, B)) { for (const t of levelTops(b)) if (t <= it.z + 1e-3) best = Math.max(best, t); }
+    else if (B.z1 <= it.z + 1e-3) best = Math.max(best, B.z1);
+  }
+  return r4(best);
+}
+function findFree(tmp, near) {
+  const [hx, hy] = ext(tmp), st = 0.5, cand = [];
+  for (let x0 = 0; x0 + 2 * hx <= L + 1e-6; x0 += st) for (let y0 = 0; y0 + 2 * hy <= W + 1e-6; y0 += st) {
+    const x = x0 + hx, y = y0 + hy; cand.push([x, y, (x - near.x) ** 2 + (y - near.y) ** 2]);
+  }
+  cand.sort((a, b) => a[2] - b[2]);
+  for (const [x, y] of cand) { tmp.x = x; tmp.y = y; const r = check(tmp); if (!r.hit.length && !r.zone.length && !r.out) return {x, y}; }
+  return null;
+}
+
+/* ---------- renderer & scene ---------- */
+THREE.ColorManagement.legacyMode = false;
+const small = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog('#cfd8de', 150, 340);
+function applyTheme() { const c = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#d3d9dd'; scene.background = new THREE.Color(c); scene.fog.color.set(c); dirty(); }
+const cam3 = new THREE.PerspectiveCamera(45, 1, 0.5, 1200); cam3.layers.enable(1);
+const cam2 = new THREE.OrthographicCamera(-40, 40, 30, -30, 1, 600); cam2.layers.enable(1); cam2.up.set(0, 0, -1);
+let needs = true;
+function dirty() { needs = true; }
+function shadowDirty() { renderer.shadowMap.needsUpdate = true; needs = true; }
+
+/* pointer handlers are registered before OrbitControls so a drag on the selected item can switch the camera off first */
+canvas.addEventListener('pointerdown', onDown);
+canvas.addEventListener('pointermove', onMove);
+canvas.addEventListener('pointerup', onUp);
+canvas.addEventListener('pointercancel', onUp);
+canvas.addEventListener('pointerleave', () => { if (!drag) $('#xy').textContent = 'حرّك المؤشر على الأرضية'; });
+
+const ctl3 = new THREE.OrbitControls(cam3, canvas);
+ctl3.enableDamping = true; ctl3.maxPolarAngle = Math.PI * 0.495; ctl3.minDistance = 2; ctl3.maxDistance = 260;
+const ctl2 = new THREE.OrbitControls(cam2, canvas);
+Object.assign(ctl2, {enableRotate: false, enableDamping: true, screenSpacePanning: true, minZoom: 0.25, maxZoom: 40, enabled: false});
+ctl2.mouseButtons = {LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN};
+ctl2.touches = {ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN};
+ctl3.addEventListener('change', dirty); ctl2.addEventListener('change', dirty);
+let ctl = ctl3;
+const cam = () => mode === 'plan' ? cam2 : cam3;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#7a7f74', 1.25));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.0);
+sun.position.copy(P(-30, -45, 70)); sun.castShadow = true;
+sun.shadow.mapSize.set(small ? 2048 : 4096, small ? 2048 : 4096);
+Object.assign(sun.shadow.camera, {left: -60, right: 60, top: 45, bottom: -45, near: 1, far: 220});
+sun.shadow.bias = -0.0004; scene.add(sun);
+
+const BOX = new THREE.BoxGeometry(1, 1, 1), EDGE = new THREE.EdgesGeometry(BOX);
+const CYL = new THREE.CylinderGeometry(0.5, 0.5, 1, 32), SPH = new THREE.SphereGeometry(0.5, 20, 14);
+const groupsByName = {};
+{
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (const g of S.groups) {
+    const metal = g.name.startsWith('rack') || g.name === 'column' ? 0.25 : 0;
+    const mat = new THREE.MeshStandardMaterial({color: g.color, roughness: 0.85, metalness: metal, transparent: g.opacity < 1, opacity: g.opacity, depthWrite: g.opacity >= 1});
+    const im = new THREE.InstancedMesh(BOX, mat, g.boxes.length);
+    g.boxes.forEach((b, i) => { m4.compose(P(b[0], b[1], b[2]), q, new THREE.Vector3(b[3], b[5], b[4])); im.setMatrixAt(i, m4); });
+    const flat = FLAT(g.name);
+    im.castShadow = !flat && g.name !== 'slab' && g.name !== 'ground'; im.receiveShadow = true;
+    if (g.opacity < 1) im.renderOrder = 2;
+    im.userData.base = g.name;
+    scene.add(im); groupsByName[g.name] = im;
+  }
+}
+const baseMeshes = Object.values(groupsByName);
+const isWall = n => n.startsWith('wall');
+const isFloor = n => /^(walkway|loading|aisle|mark|sec)/.test(n);
+
+/* ---------- labels ---------- */
+function rrect(x, a, b, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); }
+const fixedTags = new Set();
+function tag(text, {fg = '#1b2024', bg = 'rgba(255,255,255,.95)', border = null, px = 19} = {}) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), fs = 44;
+  const font = `600 ${fs}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
+  x.font = font; const tw = Math.ceil(x.measureText(text).width) + 30; c.width = tw; c.height = fs + 24;
+  x.font = font;
+  if (bg) { x.fillStyle = bg; rrect(x, 3, 3, tw - 6, c.height - 6, 14); x.fill(); if (border) { x.strokeStyle = border; x.lineWidth = 5; x.stroke(); } }
+  x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.direction = /[؀-ۿ]/.test(text) ? 'rtl' : 'ltr';
+  x.fillText(text, tw / 2, c.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, depthTest: false, depthWrite: false, sizeAttenuation: false, transparent: true}));
+  sp.userData.px = px; sp.userData.asp = tw / c.height; sp.renderOrder = 30; sp.layers.set(1);
+  fixedTags.add(sp); return sp;
+}
+function freeTag(sp) { fixedTags.delete(sp); sp.material.map.dispose(); sp.material.dispose(); }
+function scaleTags() {
+  const c = cam(), hp = canvas.clientHeight || 1;
+  const k = (c.isPerspectiveCamera ? 2 * Math.tan(c.fov * Math.PI / 360) / hp : (c.top - c.bottom) / c.zoom / hp) * Math.min(1, Math.max(0.72, hp / 760));
+  for (const s of fixedTags) { const h = s.userData.px * k; s.scale.set(h * s.userData.asp, h, 1); }
+}
+const baseLabels = new THREE.Group(); scene.add(baseLabels);
+for (const l of S.labels) { const s = tag(l.t, {fg: l.c, border: l.c, px: Math.max(13, Math.round(13 * (l.w || 1)))}); s.renderOrder = 12; s.position.copy(P(...l.p)); baseLabels.add(s); }
+
+/* floor grid (1 m, darker every 5 m) and plan rulers */
+const gridG = new THREE.Group(); scene.add(gridG);
+{
+  const mk = (step, op) => {
+    const v = [];
+    for (let x = step; x < L - 1e-6; x += step) if (step === 5 || Math.abs(x / 5 - Math.round(x / 5)) > 1e-6) v.push(...P(x, 0, 0.011).toArray(), ...P(x, W, 0.011).toArray());
+    for (let y = step; y < W - 1e-6; y += step) if (step === 5 || Math.abs(y / 5 - Math.round(y / 5)) > 1e-6) v.push(...P(0, y, 0.011).toArray(), ...P(L, y, 0.011).toArray());
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: '#1d2328', transparent: true, opacity: op})); ls.layers.set(1); return ls;
+  };
+  gridG.add(mk(1, 0.13), mk(5, 0.32));
+}
+const rulerG = new THREE.Group(); rulerG.visible = false; scene.add(rulerG);
+for (let x = 0; x <= L; x += 5) { const t = tag(String(x), {bg: null, fg: '#3c464e', px: 14}); t.position.copy(P(x, -1.4, 0)); rulerG.add(t); }
+for (let y = 5; y <= W; y += 5) { const t = tag(String(y), {bg: null, fg: '#3c464e', px: 14}); t.position.copy(P(-1.4, y, 0)); rulerG.add(t); }
+{ const t = tag(`X ← ${L.toFixed(2)} م`, {bg: null, fg: '#1b2024', px: 15}); t.position.copy(P(L / 2, -3, 0)); rulerG.add(t);
+  const u = tag(`Y ↑ ${W.toFixed(2)} م`, {bg: null, fg: '#1b2024', px: 15}); u.position.copy(P(-1.4, W + 2, 0)); rulerG.add(u); }
+
+/* ---------- item models ---------- */
+const mats = new Map();
+function M(c, op = 0, r = 0.8, m = 0) { const k = `${c}|${op}|${r}|${m}`; let x = mats.get(k); if (!x) { x = new THREE.MeshStandardMaterial({color: c, roughness: r, metalness: m, transparent: op > 0, opacity: op || 1, depthWrite: !op}); mats.set(k, x); } return x; }
+const lmats = new Map();
+function LM(c, top = false, op = 0.5) { const k = `${c}|${top}|${op}`; let x = lmats.get(k); if (!x) { x = new THREE.LineBasicMaterial({color: c, transparent: true, opacity: top ? 1 : op, depthTest: !top}); lmats.set(k, x); } return x; }
+function shade(hex, f) { const c = new THREE.Color(hex); c.offsetHSL(0, 0, f); return '#' + c.getHexString(); }
+let stripeBase = null; const stripeMats = new Map();
+function stripe(color, rep) {
+  const k = color + '|' + rep.toFixed(1); if (stripeMats.has(k)) return stripeMats.get(k);
+  if (!stripeBase) { const c = document.createElement('canvas'); c.width = 32; c.height = 4; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, '#d6d6d6'); g.addColorStop(.55, '#9a9a9a'); g.addColorStop(1, '#f2f2f2'); x.fillStyle = g; x.fillRect(0, 0, 32, 4); stripeBase = c; }
+  const t = new THREE.CanvasTexture(stripeBase); t.wrapS = THREE.RepeatWrapping; t.repeat.set(rep, 1); t.encoding = THREE.sRGBEncoding;
+  const m = new THREE.MeshStandardMaterial({color, map: t, roughness: 0.6, metalness: 0.2}); stripeMats.set(k, m); return m;
+}
+function bx(g, w, h, d, x, y, z, m, edge) {
+  const me = new THREE.Mesh(BOX, m); me.scale.set(w, h, d); me.position.set(x, y, z); me.castShadow = me.receiveShadow = true; g.add(me);
+  if (edge) { const e = new THREE.LineSegments(EDGE, edge); e.scale.copy(me.scale); e.position.copy(me.position); e.layers.set(1); g.add(e); }
+  return me;
+}
+function cyl(g, d1, h, d2, x, y, z, m, rx = 0) { const me = new THREE.Mesh(CYL, m); me.scale.set(d1, h, d2); me.position.set(x, y, z); me.rotation.x = rx; me.castShadow = me.receiveShadow = true; g.add(me); return me; }
+function palletParts(g, l, w, h, m) {
+  const t = Math.min(0.022, h * 0.2);
+  for (const z of [-w / 2 + 0.05, 0, w / 2 - 0.05]) bx(g, l, Math.max(0.01, h - 2 * t), 0.1, 0, h / 2, z, m);
+  for (let i = 0; i < 5; i++) bx(g, 0.12, t, w, -l / 2 + 0.06 + i * (l - 0.12) / 4, h - t / 2, 0, m);
+  for (const x of [-l / 2 + 0.06, 0, l / 2 - 0.06]) bx(g, 0.12, t, w, x, t / 2, 0, m);
+}
+function footprint(g, it) { const f = bx(g, it.L, 0.004, it.W, 0, 0.02, 0, M(it.c, 0.22)); f.castShadow = false; f.renderOrder = 3; }
+const BUILD = {
+  box(g, it) { bx(g, it.L, it.H, it.W, 0, it.H / 2, 0, M(it.c), LM(shade(it.c, -0.3))); bx(g, it.L + 0.004, 0.004, Math.min(0.07, it.W * 0.2), 0, it.H + 0.002, 0, M(shade(it.c, 0.12))); },
+  custom(g, it) { bx(g, it.L, it.H, it.W, 0, it.H / 2, 0, M(it.c), LM(shade(it.c, -0.3))); },
+  wall(g, it) { bx(g, it.L, it.H, it.W, 0, it.H / 2, 0, M(it.c), LM(shade(it.c, -0.3))); },
+  pallet(g, it) { palletParts(g, it.L, it.W, it.H, M(it.c)); },
+  loaded(g, it) {
+    const ph = Math.min(0.144, it.H * 0.3), lh = Math.max(0.01, it.H - ph);
+    palletParts(g, it.L, it.W, ph, M('#a47148'));
+    bx(g, it.L - 0.04, lh, it.W - 0.04, 0, ph + lh / 2, 0, M(it.c, 0, 0.55), LM(shade(it.c, -0.3)));
+  },
+  rack(g, it) {
+    const {L: l, W: w, H: h} = it, lv = Math.max(1, it.lv || 4), bays = Math.max(1, Math.round(l / 2.7)), p = 0.08;
+    const up = M(it.c, 0, 0.5, 0.3), beam = M('#f28c28', 0, 0.5, 0.2), ties = Math.max(2, Math.floor(h / 1.4));
+    footprint(g, it);
+    for (let i = 0; i <= bays; i++) {
+      const x = -l / 2 + p / 2 + i * (l - p) / bays;
+      for (const z of [-w / 2 + p / 2, w / 2 - p / 2]) bx(g, p, h, p, x, h / 2, z, up);
+      for (let k = 1; k <= ties; k++) bx(g, 0.03, 0.03, Math.max(0.01, w - p), x, k * h / (ties + 1), 0, up);
+    }
+    for (let k = 1; k <= lv; k++) { const y = k * h / lv - 0.08; for (const z of [-w / 2 + p / 2, w / 2 - p / 2]) bx(g, l - p, 0.12, 0.05, 0, y, z, beam); }
+  },
+  shelf(g, it) {
+    const {L: l, W: w} = it, p = 0.04, post = M(it.c, 0, 0.5, 0.3), plate = M('#d5d9dd', 0, 0.6, 0.2);
+    footprint(g, it);
+    for (const x of [-l / 2 + p / 2, l / 2 - p / 2]) for (const z of [-w / 2 + p / 2, w / 2 - p / 2]) bx(g, p, it.H, p, x, it.H / 2, z, post);
+    for (const t of levelTops({...it, z: 0})) bx(g, l, 0.025, w, 0, t - 0.0125, 0, plate, LM('#7d868e'));
+  },
+  table(g, it) {
+    const {L: l, W: w, H: h} = it, leg = M('#3d464d', 0, 0.5, 0.4);
+    bx(g, l, 0.04, w, 0, h - 0.02, 0, M(it.c, 0, 0.6), LM(shade(it.c, -0.3)));
+    for (const x of [-l / 2 + 0.05, l / 2 - 0.05]) for (const z of [-w / 2 + 0.05, w / 2 - 0.05]) bx(g, 0.05, h - 0.04, 0.05, x, (h - 0.04) / 2, z, leg);
+  },
+  c20(g, it) { BUILD.cont(g, it); }, c40(g, it) { BUILD.cont(g, it); },
+  cont(g, it) {
+    const {L: l, W: w, H: h} = it, side = stripe(it.c, Math.max(1, l / 0.3)), end = stripe(it.c, Math.max(1, w / 0.3)), top = M(shade(it.c, -0.06), 0, 0.6, 0.2);
+    const me = new THREE.Mesh(BOX, [end, end, top, top, side, side]); me.scale.set(l, h, w); me.position.y = h / 2; me.castShadow = me.receiveShadow = true; g.add(me);
+    const e = new THREE.LineSegments(EDGE, LM(shade(it.c, -0.35), false, 0.9)); e.scale.copy(me.scale); e.position.copy(me.position); e.layers.set(1); g.add(e);
+    const dk = M(shade(it.c, -0.25), 0, 0.5, 0.3);
+    for (const z of [-w / 4, w / 4]) bx(g, 0.02, h * 0.92, 0.04, l / 2 + 0.01, h / 2, z, dk);
+  },
+  cabin(g, it) {
+    const {L: l, W: w, H: h} = it;
+    bx(g, l, h - 0.1, w, 0, (h - 0.1) / 2, 0, M(it.c, 0, 0.7), LM(shade(it.c, -0.35)));
+    bx(g, l + 0.1, 0.1, w + 0.1, 0, h - 0.05, 0, M(shade(it.c, -0.2), 0, 0.6));
+    const dw = Math.min(0.9, l * 0.25), dh = Math.min(2.1, h * 0.8);
+    bx(g, dw, dh, 0.04, -l / 2 + dw / 2 + 0.4, dh / 2, w / 2 + 0.02, M('#4a5560', 0, 0.5));
+    const ww = Math.min(1.2, l * 0.2);
+    for (const x of [l * 0.05, l * 0.3]) if (x + ww / 2 < l / 2) bx(g, ww, Math.min(0.9, h * 0.3), 0.04, x, h * 0.55, w / 2 + 0.02, M('#7fb3d5', 0, 0.2, 0.3));
+  },
+  tank(g, it) { cyl(g, it.L, it.H, it.W, 0, it.H / 2, 0, M(it.c, 0, 0.4, 0.5)); cyl(g, it.L * 0.4, 0.08, it.W * 0.4, 0, it.H + 0.04, 0, M(shade(it.c, -0.2), 0, 0.5, 0.4)); },
+  zone(g, it) {
+    const {L: l, W: w} = it, f = new THREE.Mesh(BOX, M(it.c, 0.33));
+    f.scale.set(l, 0.004, w); f.position.y = 0.015; f.renderOrder = 3; f.receiveShadow = true; g.add(f);
+    const b = Math.min(0.1, Math.min(l, w) / 8), m = M(it.c, 0, 0.7);
+    bx(g, l, 0.005, b, 0, 0.016, w / 2 - b / 2, m); bx(g, l, 0.005, b, 0, 0.016, -w / 2 + b / 2, m);
+    bx(g, b, 0.005, w, l / 2 - b / 2, 0.016, 0, m); bx(g, b, 0.005, w, -l / 2 + b / 2, 0.016, 0, m);
+    g.traverse(o => { o.castShadow = false; });
+  },
+  forklift(g, it) {
+    const {L: l, W: w, H: h} = it, body = M(it.c, 0, 0.5), dk = M('#2b2b2b', 0, 0.7), bl = l * 0.55, bxc = -l / 2 + bl / 2;
+    bx(g, bl, h * 0.3, w, bxc, 0.12 + h * 0.15, 0, body);
+    bx(g, bl * 0.4, h * 0.16, w * 0.92, bxc - bl * 0.3, 0.12 + h * 0.38, 0, body);
+    for (const x of [-l / 2 + 0.3, -l / 2 + bl - 0.25]) for (const z of [-w / 2 + 0.12, w / 2 - 0.12]) cyl(g, 0.5, 0.22, 0.5, x, 0.25, z, dk, Math.PI / 2);
+    for (const x of [bxc - bl * 0.3, bxc + bl * 0.35]) for (const z of [-w / 2 + 0.05, w / 2 - 0.05]) bx(g, 0.05, h * 0.55, 0.05, x, h * 0.72, z, dk);
+    bx(g, bl * 0.7, 0.04, w, bxc + bl * 0.03, h - 0.02, 0, dk);
+    const mx = -l / 2 + bl + 0.06;
+    for (const z of [-w * 0.3, w * 0.3]) bx(g, 0.1, h * 0.98, 0.1, mx, h * 0.49, z, M('#3d3d3d', 0, 0.5, 0.4));
+    for (const z of [-w * 0.22, w * 0.22]) bx(g, l / 2 - mx, 0.05, 0.12, (mx + l / 2) / 2, 0.08, z, dk);
+  },
+  person(g, it) {
+    const h = it.H, d = Math.min(it.L, it.W);
+    cyl(g, d * 0.8, h * 0.45, d * 0.6, 0, h * 0.225, 0, M('#2f3b45', 0, 0.8));
+    cyl(g, d, h * 0.33, d * 0.7, 0, h * 0.45 + h * 0.165, 0, M(it.c, 0, 0.8));
+    const hd = new THREE.Mesh(SPH, M('#d7a77c', 0, 0.7)); hd.scale.setScalar(h * 0.13); hd.position.y = h - h * 0.075; hd.castShadow = true; g.add(hd);
+  },
+};
+
+/* ---------- 3D sync ---------- */
+const itemsRoot = new THREE.Group(); scene.add(itemsRoot);
+const objs = new Map();
+function freeGroup(g) { g.traverse(o => { if (o.isSprite) freeTag(o); else if (o.isLine && o.geometry !== EDGE) { o.geometry.dispose(); if (o.material.isLineDashedMaterial) o.material.dispose(); } else if (o.isMesh && o.material.isMeshBasicMaterial) o.material.dispose(); }); }
+function rebuild(o, it) {
+  for (const ch of [...o.g.children]) { freeGroup(ch); o.g.remove(ch); }
+  const body = new THREE.Group(); (BUILD[it.t] || BUILD.custom)(body, it); o.g.add(body);
+  const h = hOf(it);
+  const out = new THREE.LineSegments(EDGE, LM('#ff5a1f', true)); out.scale.set(it.L + 0.08, h + 0.08, it.W + 0.08); out.position.y = h / 2; out.renderOrder = 25; out.layers.set(1); out.visible = false; o.g.add(out); o.out = out;
+  const nm = tag(it.n, {px: 15, fg: '#1b2024'}); nm.position.y = it.t === 'zone' ? 0.4 : h + 0.45; nm.visible = nameVis(it); o.g.add(nm); o.nm = nm;
+  o.dims = null;
+}
+function nameVis(it) { return layers.names && (!SMALL(it.t) || it.id === sel); }
+function showNames() { for (const it of items) { const o = objs.get(it.id); if (o && o.nm) o.nm.visible = nameVis(it); } }
+function place(it) { const o = objs.get(it.id); if (!o) return; o.g.position.copy(P(it.x, it.y, it.z)); o.g.rotation.y = it.r * Math.PI / 180; }
+function syncItem(it) {
+  let o = objs.get(it.id);
+  if (!o) { o = {g: new THREE.Group(), sig: ''}; o.g.userData.id = it.id; itemsRoot.add(o.g); objs.set(it.id, o); }
+  const sig = [it.t, it.L, it.W, it.H, it.c, it.lv, it.n].join('|');
+  if (o.sig !== sig) { rebuild(o, it); o.sig = sig; if (it.id === sel) buildDims(it); }
+  place(it);
+}
+function syncAll() {
+  const ids = new Set(items.map(i => i.id));
+  for (const [id, o] of objs) if (!ids.has(id)) { freeGroup(o.g); itemsRoot.remove(o.g); objs.delete(id); }
+  items.forEach(syncItem);
+  if (sel && !ids.has(sel)) sel = null;
+  recheck(); buildDims(byId(sel)); buildClr(); updSelUI(); renderList(); shadowDirty();
+}
+function setOutline(id) {
+  const o = objs.get(id); if (!o || !o.out) return;
+  const bad = isBad(id);
+  o.out.visible = id === sel || bad;
+  o.out.material = LM(bad ? '#e53935' : '#ff5a1f', id === sel);
+}
+
+/* dimension lines on the selected item (local frame, so they turn with it) */
+function buildDims(it) {
+  for (const o of objs.values()) if (o.dims) { freeGroup(o.dims); o.g.remove(o.dims); o.dims = null; }
+  if (!it) return;
+  const o = objs.get(it.id); if (!o) return;
+  const g = new THREE.Group(), l = it.L, w = it.W, h = hOf(it), off = 0.4 + Math.min(l, w) * 0.05, y = 0.03, v = [], t = 0.14;
+  const seg = (a, b) => v.push(...a, ...b);
+  seg([-l / 2, y, w / 2 + off], [l / 2, y, w / 2 + off]);
+  seg([-l / 2, y, w / 2], [-l / 2, y, w / 2 + off + t]); seg([l / 2, y, w / 2], [l / 2, y, w / 2 + off + t]);
+  seg([l / 2 + off, y, -w / 2], [l / 2 + off, y, w / 2]);
+  seg([l / 2, y, -w / 2], [l / 2 + off + t, y, -w / 2]); seg([l / 2, y, w / 2], [l / 2 + off + t, y, w / 2]);
+  if (it.t !== 'zone') { const k = off * 0.7; seg([l / 2 + k, 0, w / 2 + k], [l / 2 + k, h, w / 2 + k]); seg([l / 2, h, w / 2], [l / 2 + k + t, h, w / 2 + k + t]); seg([l / 2, 0, w / 2], [l / 2 + k + t, 0, w / 2 + k + t]); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const ls = new THREE.LineSegments(geo, LM('#ff5a1f', true)); ls.renderOrder = 26; ls.layers.set(1); g.add(ls);
+  const lab = (txt, p) => { const s = tag(txt, {fg: '#b33a00', border: '#ff5a1f', px: 18}); s.position.set(...p); g.add(s); };
+  lab(fu(l), [0, y, w / 2 + off]);
+  lab(fu(w), [l / 2 + off, y, 0]);
+  if (it.t !== 'zone') { const k = off * 0.7; lab(fu(h), [l / 2 + k, h / 2, w / 2 + k]); }
+  o.g.add(g); o.dims = g; dirty();
+}
+/* free-space lines from the selected item to the nearest wall or object (world frame) */
+const clrG = new THREE.Group(); scene.add(clrG);
+let lastClr = null;
+function buildClr() {
+  for (const ch of [...clrG.children]) { freeGroup(ch); clrG.remove(ch); }
+  const it = byId(sel); lastClr = it ? clearance(it) : null; if (!lastClr) return;
+  const {A, res} = lastClr, z = Math.min(A.z0 + 0.05, 0.05 + A.z0), v = [];
+  const add = (x0, y0, x1, y1, d) => {
+    if (d < 0.005 || d > 60) return;
+    v.push(...P(x0, y0, z).toArray(), ...P(x1, y1, z).toArray());
+    const s = tag(fu(d), {fg: '#0d47a1', border: '#1e88e5', px: 15}); s.position.copy(P((x0 + x1) / 2, (y0 + y1) / 2, z + 0.05)); clrG.add(s);
+  };
+  const m = (r) => (r.lo + r.hi) / 2;
+  add(A.x0, m(res.xm), A.x0 - res.xm.d, m(res.xm), res.xm.d);
+  add(A.x1, m(res.xp), A.x1 + res.xp.d, m(res.xp), res.xp.d);
+  add(m(res.ym), A.y0, m(res.ym), A.y0 - res.ym.d, res.ym.d);
+  add(m(res.yp), A.y1, m(res.yp), A.y1 + res.yp.d, res.yp.d);
+  if (v.length) {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    const ls = new THREE.LineSegments(geo, new THREE.LineDashedMaterial({color: '#1e88e5', dashSize: 0.3, gapSize: 0.18, depthTest: false, transparent: true}));
+    ls.computeLineDistances(); ls.renderOrder = 24; ls.layers.set(1); clrG.add(ls);
+  }
+  dirty();
+}
+
+/* ---------- selection & panel ---------- */
+const tabs = ['add', 'sel', 'list', 'save'];
+function showTab(t) {
+  if ($('#p-' + t).hidden) $('#panel').scrollTop = 0;
+  for (const k of tabs) { $('#t-' + k).setAttribute('aria-selected', String(k === t)); $('#p-' + k).hidden = k !== t; }
+  if (t === 'list') renderList();
+}
+tabs.forEach(k => $('#t-' + k).addEventListener('click', () => showTab(k)));
+function select(id, sw = true) {
+  sel = id && byId(id) ? id : null;
+  items.forEach(it => setOutline(it.id)); showNames();
+  buildDims(byId(sel)); buildClr(); updSelUI(); renderList();
+  if (sel && sw) showTab('sel');
+  dirty();
+}
+
+function fieldsHTML(p) {
+  const u = '<i class="u"></i>';
+  return `<div class="row3">
+    <label class="f"><span>الطول</span><span class="in"><input id="${p}L" inputmode="decimal" autocomplete="off">${u}</span></label>
+    <label class="f"><span>العرض</span><span class="in"><input id="${p}W" inputmode="decimal" autocomplete="off">${u}</span></label>
+    <label class="f" id="${p}Hw"><span>الارتفاع</span><span class="in"><input id="${p}H" inputmode="decimal" autocomplete="off">${u}</span></label>
+  </div>
+  <label class="f" id="${p}lvw"><span>عدد مستويات الحمّالات (الأدوار)</span><input id="${p}lv" inputmode="numeric" autocomplete="off"></label>
+  <div class="row3">
+    <label class="f"><span>X من جهة D1</span><span class="in"><input id="${p}X" inputmode="decimal" autocomplete="off">${u}</span></label>
+    <label class="f"><span>Y من البوابات</span><span class="in"><input id="${p}Y" inputmode="decimal" autocomplete="off">${u}</span></label>
+    <label class="f"><span>الرفع عن الأرض</span><span class="in"><input id="${p}Z" inputmode="decimal" autocomplete="off">${u}</span></label>
+  </div>
+  <div class="rowr">
+    <label class="f"><span>الدوران</span><span class="in"><input id="${p}r" inputmode="decimal" autocomplete="off"><i>°</i></span></label>
+    <button type="button" id="${p}rot">تدوير 90°</button>
+    <label class="f"><span>اللون</span><input type="color" id="${p}c"></label>
+  </div>`;
+}
+$('#aF').innerHTML = fieldsHTML('a'); $('#eF').innerHTML = fieldsHTML('e');
+const F = (p, k) => document.getElementById(p + k);
+function setUnits() { document.querySelectorAll('i.u').forEach(i => { i.textContent = uName(); }); }
+function showTypeFields(p, t) { F(p, 'lvw').hidden = !STORE(t); F(p, 'Hw').style.visibility = t === 'zone' ? 'hidden' : ''; }
+
+/* add form */
+function iso(l, w, h, c) {
+  const m = Math.max(l, w, h, 0.01); l /= m; w /= m; h /= m;
+  const pt = (x, y, z) => [(x - y) * 0.866, (x + y) * 0.5 - z];
+  const faces = [[pt(0, 0, h), pt(l, 0, h), pt(l, w, h), pt(0, w, h)]];
+  if (h > 0.02) faces.push([pt(l, 0, 0), pt(l, w, 0), pt(l, w, h), pt(l, 0, h)], [pt(0, w, 0), pt(l, w, 0), pt(l, w, h), pt(0, w, h)]);
+  const all = faces.flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, pad = 0.04;
+  const fills = [shade(c, 0.12), c, shade(c, -0.14)];
+  return `<svg viewBox="${(x0 - pad).toFixed(3)} ${(y0 - pad).toFixed(3)} ${(bw + 2 * pad).toFixed(3)} ${(bh + 2 * pad).toFixed(3)}" aria-hidden="true">${faces.map((f, i) => `<polygon points="${f.map(p => p.map(v => v.toFixed(3)).join(',')).join(' ')}" fill="${fills[i]}" stroke="rgba(0,0,0,.35)" stroke-width=".015" stroke-linejoin="round"/>`).join('')}</svg>`;
+}
+$('#types').innerHTML = Object.entries(TYPES).map(([k, t]) => `<button type="button" role="radio" aria-checked="false" data-t="${k}">${iso(t.d[0], t.d[1], t.d[2], t.c)}<span>${t.n}</span></button>`).join('');
+$('#types').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) chooseType(b.dataset.t); });
+function chooseType(t) {
+  addType = t; const d = TYPES[t];
+  document.querySelectorAll('#types [data-t]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.t === t)));
+  F('a', 'L').value = fld(d.d[0]); F('a', 'W').value = fld(d.d[1]); F('a', 'H').value = fld(d.d[2] || 0.01);
+  F('a', 'lv').value = d.lv || ''; F('a', 'c').value = d.c; F('a', 'r').value = '0';
+  $('#aN').placeholder = `${d.n} ${items.filter(i => i.t === t).length + 1}`;
+  showTypeFields('a', t); updAddSum();
+}
+function readDims(p, t, mark = true) {
+  const v = {L: toM(num(F(p, 'L').value)), W: toM(num(F(p, 'W').value)), H: t === 'zone' ? 0.01 : toM(num(F(p, 'H').value)),
+    X: toM(num(F(p, 'X').value)), Y: toM(num(F(p, 'Y').value)), Z: toM(num(F(p, 'Z').value)), r: num(F(p, 'r').value), lv: Math.round(num(F(p, 'lv').value)), c: F(p, 'c').value};
+  const bad = [];
+  const chk = (k, ok) => { if (ok) F(p, k).removeAttribute('aria-invalid'); else { if (mark) F(p, k).setAttribute('aria-invalid', 'true'); bad.push(k); } };
+  chk('L', v.L >= 0.01 && v.L <= 500); chk('W', v.W >= 0.01 && v.W <= 500); chk('H', t === 'zone' || (v.H >= 0.01 && v.H <= 60));
+  chk('X', isNaN(v.X) || Math.abs(v.X) <= 500); chk('Y', isNaN(v.Y) || Math.abs(v.Y) <= 500);
+  chk('Z', isNaN(v.Z) || (v.Z >= 0 && v.Z <= 60)); chk('r', isNaN(v.r) || Math.abs(v.r) <= 3600);
+  chk('lv', !STORE(t) || (v.lv >= 1 && v.lv <= 20));
+  if (isNaN(v.Z)) v.Z = 0; if (isNaN(v.r)) v.r = 0; v.r = ((v.r % 360) + 360) % 360;
+  return {v, bad};
+}
+const reps = () => { const n = id => Math.max(1, Math.min(50, Math.round(num($(id).value)) || 1)); return {nx: n('#aNx'), ny: n('#aNy'), nz: n('#aNz'), gap: Math.max(0, toM(num($('#aGap').value)) || 0)}; };
+function updAddSum() {
+  const {v, bad} = readDims('a', addType, false);
+  if (bad.some(k => 'LWH'.includes(k))) { $('#aSum').textContent = ''; return; }
+  const {nx, ny, nz} = reps(), n = nx * ny * nz, z = addType === 'zone';
+  const area = v.L * v.W, vol = area * v.H;
+  $('#aSum').textContent = `${fu(v.L)} × ${fu(v.W)}${z ? '' : ' × ' + fu(v.H)} · المساحة ${nf.format(area * nx * ny)} م²${z ? '' : ' · الحجم ' + nf.format(vol * n) + ' م³'}${n > 1 ? ` · ${n} قطعة` : ''}`;
+}
+['L', 'W', 'H', 'X', 'Y', 'Z', 'r', 'lv'].forEach(k => F('a', k).addEventListener('input', updAddSum));
+['#aNx', '#aNy', '#aNz', '#aGap'].forEach(id => $(id).addEventListener('input', updAddSum));
+F('a', 'rot').addEventListener('click', () => { const r = num(F('a', 'r').value) || 0; F('a', 'r').value = String((r + 90) % 360); });
+$('#aGo').addEventListener('click', () => {
+  const t = addType, d = TYPES[t], {v, bad} = readDims('a', t), err = $('#aErr');
+  const half = isNaN(v.X) !== isNaN(v.Y);
+  if (bad.length || half) { err.hidden = false; err.textContent = half ? 'اكتب X و Y مع بعض، أو اتركهم فاضيين.' : 'صحّح الخانات المعلّمة بالأحمر: المقاسات لازم تكون أرقام أكبر من صفر.'; return; }
+  err.hidden = true;
+  const {nx, ny, nz, gap} = reps();
+  const bl = nx * v.L + (nx - 1) * gap, bw = ny * v.W + (ny - 1) * gap, bh = nz * v.H;
+  const blk = {t, L: bl, W: bw, H: bh, z: v.Z, r: v.r, x: 0, y: 0, n: ''};
+  const [hx, hy] = ext(blk);
+  let C;
+  if (!isNaN(v.X)) C = {x: v.X + hx, y: v.Y + hy};
+  else {
+    const tg = ctl.target, near = {x: tg.x + cx, y: -tg.z + cy};
+    C = findFree(blk, near);
+    if (!C) { C = near; toast('ما لقيت مكان فاضي يكفي لهذا المقاس، حطيته في وسط الشاشة. اسحبه أو اكتب X و Y.'); }
+  }
+  const a = v.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const base = (($('#aN').value || '').trim()) || d.n;
+  let count = items.filter(i => i.t === t).length;
+  const made = [];
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const lx = -bl / 2 + v.L / 2 + i * (v.L + gap), ly = -bw / 2 + v.W / 2 + j * (v.W + gap);
+    count++;
+    const name = ($('#aN').value || '').trim() ? (nx * ny * nz > 1 ? `${base} ${made.length + 1}` : base) : `${d.n} ${count}`;
+    made.push({id: uid(), t, n: name.slice(0, 60), L: r4(v.L), W: r4(v.W), H: r4(t === 'zone' ? 0.01 : v.H), x: r4(C.x + lx * c - ly * s), y: r4(C.y + lx * s + ly * c), z: r4(v.Z + k * v.H), r: v.r, c: v.c, lv: STORE(t) ? v.lv : 0});
+  }
+  items.push(...made);
+  syncAll(); commit(); select(made[0].id, false); ensureVisible(made[0]);
+  $('#aN').value = ''; $('#aN').placeholder = `${d.n} ${count + 1}`;
+  toast(made.length > 1 ? `انضاف ${made.length} × ${d.n}` : `انضاف «${made[0].n}» · ${fu(v.L)} × ${fu(v.W)}${t === 'zone' ? '' : ' × ' + fu(v.H)}`);
+});
+
+/* edit form */
+const EK = ['L', 'W', 'H', 'X', 'Y', 'Z', 'r', 'lv', 'c'];
+EK.forEach(k => { F('e', k).addEventListener('input', e => applyEdit(e.target, false)); F('e', k).addEventListener('change', e => applyEdit(e.target, true)); });
+$('#eN').addEventListener('input', () => { const it = byId(sel); if (!it) return; it.n = ($('#eN').value.trim() || TYPES[it.t].n).slice(0, 60); syncItem(it); renderList(); dirty(); });
+$('#eN').addEventListener('change', commit);
+$('#eLk').addEventListener('change', () => { const it = byId(sel); if (it) { it.lk = $('#eLk').checked; commit(); } });
+function applyEdit(src, final) {
+  const it = byId(sel); if (!it) return;
+  const {v, bad} = readDims('e', it.t, final); if (bad.length) return;
+  const A = box2(it), keepCenter = src === F('e', 'r'), rid = riders(it), ox = it.x, oy = it.y;
+  it.L = r4(v.L); it.W = r4(v.W); if (it.t !== 'zone') it.H = r4(v.H);
+  it.r = v.r; it.c = v.c; it.z = r4(v.Z); if (STORE(it.t)) it.lv = v.lv;
+  if (!keepCenter) {
+    const [hx, hy] = ext(it);
+    it.x = r4((isNaN(v.X) ? A.x0 : v.X) + hx); it.y = r4((isNaN(v.Y) ? A.y0 : v.Y) + hy);
+    if (src === F('e', 'X') || src === F('e', 'Y')) shiftRiders(rid, it.x - ox, it.y - oy);
+  }
+  syncItem(it); recheck(); buildDims(it); buildClr(); updSelUI(true); renderList(); shadowDirty();
+  if (final) commit();
+}
+F('e', 'rot').addEventListener('click', rotate90);
+function rotate90() { const it = byId(sel); if (!it) return; for (const c of riders(it)) { const dx = c.x - it.x, dy = c.y - it.y; c.x = r4(it.x - dy); c.y = r4(it.y + dx); c.r = (c.r + 90) % 360; syncItem(c); } it.r = (it.r + 90) % 360; syncItem(it); recheck(); buildDims(it); buildClr(); updSelUI(); renderList(); commit(); shadowDirty(); }
+function updSelUI(skipFocused) {
+  const it = byId(sel);
+  $('#selEmpty').hidden = !!it; $('#selBody').hidden = !it;
+  if (!it) return;
+  const A = box2(it), vals = {L: fld(it.L), W: fld(it.W), H: fld(it.H), X: fld(A.x0), Y: fld(A.y0), Z: fld(it.z), r: String(Math.round(it.r * 100) / 100), lv: String(it.lv || ''), c: it.c};
+  for (const k of EK) { const el = F('e', k); if (skipFocused && document.activeElement === el) continue; el.value = vals[k]; el.removeAttribute('aria-invalid'); }
+  if (!(skipFocused && document.activeElement === $('#eN'))) $('#eN').value = it.n;
+  $('#eSw').style.background = it.c; $('#eLk').checked = !!it.lk;
+  showTypeFields('e', it.t);
+  const w = warns.get(it.id) || {hit: [], zone: [], out: false}, box = $('#eWarn'), lines = [];
+  if (w.out) lines.push('<p class="b">جزء منه خارج حدود المستودع</p>');
+  if (w.hit.length) lines.push(`<p class="b">متداخل مع: ${w.hit.slice(0, 4).map(esc).join('، ')}</p>`);
+  if (w.zone.length) lines.push(`<p class="z">واقف على: ${w.zone.map(esc).join('، ')}</p>`);
+  box.className = 'warn' + (lines.length ? '' : ' okk');
+  box.innerHTML = lines.length ? lines.join('') : '<p>مكانه سليم: ما يتداخل مع شيء.</p>';
+  const dl = $('#eClr');
+  if (lastClr) {
+    const r = lastClr.res, row = (k, t) => `<dt>${t}</dt><dd>${fu(Math.max(0, r[k].d))} <small>حتى ${esc(r[k].n)}</small></dd>`;
+    dl.innerHTML = row('xm', 'جهة D1') + row('xp', 'جهة D5') + row('ym', 'جهة البوابات') + row('yp', 'جهة الخلف');
+  } else dl.innerHTML = '';
+}
+$('#eDup').addEventListener('click', dup);
+function dup() {
+  const it = byId(sel); if (!it) return;
+  const c = {...it, id: uid(), n: `${it.n} (نسخة)`.slice(0, 60), lk: false, ex: 0};
+  const pos = findFree({...c}, {x: it.x, y: it.y}) || {x: it.x + 0.5, y: it.y + 0.5};
+  c.x = r4(pos.x); c.y = r4(pos.y);
+  items.push(c); syncAll(); commit(); select(c.id); ensureVisible(c); toast(`انضافت نسخة من «${it.n}»`);
+}
+$('#eDrop').addEventListener('click', () => { const it = byId(sel); if (!it) return; const z = dropZ(it); if (z === it.z) { toast('العنصر واقف على أقرب سطح تحته.'); return; } it.z = z; place(it); recheck(); buildClr(); updSelUI(); commit(); shadowDirty(); });
+$('#eDel').addEventListener('click', () => del(sel));
+function del(id) {
+  const it = byId(id); if (!it) return;
+  items = items.filter(i => i.id !== id); sel = null; syncAll(); commit(); showTab('list');
+  toast(`انحذف «${it.n}»`, {t: 'تراجع', f: undo});
+}
+
+/* list tab */
+function renderList() {
+  $('#cnt').textContent = String(items.length);
+  const solid = items.filter(i => i.t !== 'zone');
+  const floorA = solid.filter(i => i.z < 0.05).reduce((s, i) => s + i.L * i.W, 0), vol = solid.reduce((s, i) => s + i.L * i.W * i.H, 0);
+  $('#kpis').innerHTML = `<div><b>${items.length}</b><span>عنصر</span></div><div><b>${nf.format(floorA)}</b><span>م² أرضية مشغولة</span></div><div><b>${nf.format(vol)}</b><span>م³ حجم العناصر</span></div>`;
+  const fps = [];
+  if (layers.stock) for (const o of baseObs) if (o.g === 'pallet_wood' && o.z0 < 0.05) fps.push(o);
+  const mine = solid.filter(i => i.z < 0.05).map(box2);
+  const part = (list, r) => list.reduce((s, f) => s + Math.max(0, Math.min(f.x1, r.x1) - Math.max(f.x0, r.x0)) * Math.max(0, Math.min(f.y1, r.y1) - Math.max(f.y0, r.y0)), 0);
+  $('#secs').innerHTML = SECS.map(s => {
+    const a = Math.min(s.area, s.rects.reduce((t, r) => t + part(fps, r), 0)), b = Math.min(s.area - a, s.rects.reduce((t, r) => t + part(mine, r), 0));
+    const pa = a / s.area * 100, pb = b / s.area * 100;
+    return `<div class="sec"><div class="l"><span>القسم ${s.k}</span><span>${nf.format(a + b)} / ${nf.format(s.area)} م² · ${Math.round(pa + pb)}%</span></div><div class="track" title="رمادي: البضاعة الحالية · برتقالي: اللي أضفته"><i style="width:${pa.toFixed(2)}%;background:#9aa3ab"></i><i style="width:${pb.toFixed(2)}%;background:#ff5a1f"></i></div></div>`;
+  }).join('');
+  $('#secNote').textContent = layers.stock ? 'الرمادي طبليات السولار الموجودة، والبرتقالي العناصر اللي أضفتها على الأرض.' : 'البضاعة الحالية مخفية، فالنسب تحسب اللي أضفته فقط.';
+  $('#delEx').hidden = !items.some(i => i.ex);
+  const L2 = $('#list');
+  if (!items.length) { L2.innerHTML = '<li><div class="empty"><strong>المخطط فاضي</strong>روح لتبويب «إضافة»، اختر نوع العنصر واكتب مقاساته.</div></li>'; return; }
+  L2.innerHTML = items.map(it => {
+    const w = warns.get(it.id), A = box2(it);
+    const chip = w && (w.hit.length || w.out) ? '<span class="tagw b">متداخل</span>' : w && w.zone.length ? '<span class="tagw z">على ممر</span>' : '';
+    return `<li><button type="button" class="row" data-id="${esc(it.id)}" aria-current="${it.id === sel}"><span class="sw" style="background:${esc(it.c)}"></span><span><span class="nm">${esc(it.n)}</span><span class="dm">${fu(it.L)} × ${fu(it.W)}${it.t === 'zone' ? '' : ' × ' + fu(it.H)} · الركن X ${fld(A.x0)} ، Y ${fld(A.y0)}</span></span>${chip}</button></li>`;
+  }).join('');
+}
+$('#list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; select(b.dataset.id); focusItem(byId(b.dataset.id)); });
+function twoStep(btn, label, fn) {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = label; fn(); return; }
+    btn.textContent = 'اضغط مرة ثانية للتأكيد';
+    btn.dataset.armed = String(setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 4000));
+  });
+}
+twoStep($('#delAll'), 'حذف الكل', () => { const n = items.length; items = []; sel = null; syncAll(); commit(); toast(`انحذف ${n} عنصر`, {t: 'تراجع', f: undo}); });
+$('#delEx').addEventListener('click', () => { items = items.filter(i => !i.ex); syncAll(); commit(); toast('انحذفت الأمثلة', {t: 'تراجع', f: undo}); });
+
+/* ---------- camera ---------- */
+const VIEWS = {
+  aerial: {pos: [-22, -38, 46], tgt: [L * 0.5, W * 0.45, 0]},
+  rear: {pos: [L + 18, W + 30, 38], tgt: [L * 0.5, W * 0.5, 0]},
+  side: {pos: [-30, W * 0.5, 16], tgt: [L * 0.45, W * 0.5, 0]},
+  entry: {pos: [38.99, 12.5, 2.4], tgt: [38.99, 38, 1.8]},
+};
+function setView(k) { const v = VIEWS[k]; if (!v) return; if (mode !== '3d') setMode('3d'); cam3.position.copy(P(...v.pos)); ctl3.target.copy(P(...v.tgt)); ctl3.update(); dirty(); }
+$('#cam').addEventListener('change', e => { setView(e.target.value); e.target.value = ''; });
+function fitPlan() {
+  const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, hh = 30, a = w / h;
+  ctl2.target.copy(P(L / 2, W / 2, 0)); cam2.position.copy(P(L / 2, W / 2, 200));
+  cam2.zoom = Math.min(2 * hh * a / (L + 9), 2 * hh / (W + 9)); cam2.updateProjectionMatrix(); ctl2.update();
+}
+function setMode(m) {
+  mode = m; ctl = m === 'plan' ? ctl2 : ctl3; ctl3.enabled = m !== 'plan'; ctl2.enabled = m === 'plan';
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  $('#cam').hidden = m === 'plan';
+  if (m === 'plan') { fitPlan(); scene.fog.near = 1e4; scene.fog.far = 2e4; } else { scene.fog.near = 150; scene.fog.far = 340; }
+  applyLayers(); saveLocal(); dirty();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+function focusItem(it) {
+  if (!it) return;
+  const c = P(it.x, it.y, it.z + hOf(it) / 2), d = c.clone().sub(ctl.target);
+  if (mode === 'plan') d.y = 0;
+  ctl.target.add(d); cam().position.add(d); ctl.update(); dirty();
+}
+function ensureVisible(it) { const p = P(it.x, it.y, it.z + hOf(it) / 2).project(cam()); if (Math.abs(p.x) > 0.85 || Math.abs(p.y) > 0.85 || p.z > 1) focusItem(it); }
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); cam3.aspect = w / h; cam3.updateProjectionMatrix();
+  const hh = 30; cam2.left = -hh * w / h; cam2.right = hh * w / h; cam2.top = hh; cam2.bottom = -hh; cam2.updateProjectionMatrix(); dirty();
+}
+new ResizeObserver(resize).observe(view);
+
+/* ---------- layers ---------- */
+$('#layers').innerHTML = Object.entries(LAYER_NAMES).map(([k, t]) => `<label><input type="checkbox" data-l="${k}"> ${t}</label>`).join('');
+$('#layers').addEventListener('change', e => { const k = e.target.dataset.l; if (!k) return; layers[k] = e.target.checked; applyLayers(); if (k === 'stock') { recheck(); buildClr(); updSelUI(); renderList(); } saveLocal(); });
+function applyLayers() {
+  document.querySelectorAll('[data-l]').forEach(i => { i.checked = layers[i.dataset.l]; });
+  for (const [n, m] of Object.entries(groupsByName)) {
+    if (isWall(n)) m.visible = layers.walls;
+    else if (STOCK(n)) m.visible = layers.stock;
+    else if (isFloor(n)) m.visible = layers.floor;
+    else if (n === 'roof_beam') m.visible = mode !== 'plan';
+  }
+  gridG.visible = layers.grid; baseLabels.visible = layers.labels; rulerG.visible = mode === 'plan';
+  showNames(); sun.castShadow = mode !== 'plan';
+  shadowDirty();
+}
+
+/* ---------- pointer: pick, drag, measure, read coordinates ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null, drag = null, pointers = 0;
+function setRay(e) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam()); ray.camera = cam(); }
+function pickItem() {
+  for (const h of ray.intersectObjects(itemsRoot.children, true)) { let o = h.object; while (o && o.userData.id === undefined) o = o.parent; if (o) return {id: o.userData.id, point: h.point}; }
+  return null;
+}
+function floorAt(hgt) { const v = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -hgt), v) ? v : null; }
+const toPlan = v => ({x: v.x + cx, y: -v.z + cy, z: v.y});
+function onDown(e) {
+  pointers++;
+  down = {x: e.clientX, y: e.clientY, multi: pointers > 1, moved: false};
+  if (pointers > 1 || meas.on || e.button > 0) return;
+  setRay(e); const hit = pickItem();
+  if (hit && hit.id === sel) {
+    const it = byId(sel);
+    if (it.lk) { toast('العنصر مقفول. شيل القفل من تبويب «المحدد» عشان تحركه.'); return; }
+    ctl.enabled = false;
+    const p = toPlan(hit.point);
+    drag = {id: sel, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -hit.point.y), ox: it.x - p.x, oy: it.y - p.y, moved: false, riders: riders(it)};
+    canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+  }
+}
+let hoverRaf = 0, lastMove = null;
+function onMove(e) {
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
+  if (drag) { dragTo(e); return; }
+  lastMove = e; if (!hoverRaf) hoverRaf = requestAnimationFrame(hover);
+}
+function hover() {
+  hoverRaf = 0; const e = lastMove; if (!e) return;
+  setRay(e);
+  const f = floorAt(0);
+  if (f) { const p = toPlan(f); $('#xy').innerHTML = p.x >= 0 && p.x <= L && p.y >= 0 && p.y <= W ? `X <b>${fld(p.x)}</b> · Y <b>${fld(p.y)}</b> ${uName()}` : 'خارج المستودع'; }
+  if (meas.on && meas.a) { const q = measPoint(); if (q) drawPreview(q); }
+  if (!down && !meas.on && e.pointerType === 'mouse') { const h = pickItem(); canvas.style.cursor = h ? (h.id === sel ? 'grab' : 'pointer') : ''; }
+}
+function dragTo(e) {
+  setRay(e); const p3 = new THREE.Vector3(); if (!ray.ray.intersectPlane(drag.plane, p3)) return;
+  const it = byId(drag.id), p = toPlan(p3), [hx, hy] = ext(it);
+  let x = p.x + drag.ox, y = p.y + drag.oy;
+  if (snap > 0 && !e.altKey) { x = Math.round((x - hx) / snap) * snap + hx; y = Math.round((y - hy) / snap) * snap + hy; }
+  x = r4(x); y = r4(y); if (x === it.x && y === it.y) return;
+  shiftRiders(drag.riders, x - it.x, y - it.y);
+  it.x = x; it.y = y; drag.moved = true; place(it); recheck(); buildClr(); updSelUI(); shadowDirty();
+  const A = box2(it); $('#xy').innerHTML = `X <b>${fld(A.x0)}</b> · Y <b>${fld(A.y0)}</b> ${uName()} (ركن العنصر)`;
+}
+function onUp(e) {
+  pointers = Math.max(0, pointers - 1);
+  if (drag) { const moved = drag.moved; drag = null; ctl.enabled = true; canvas.style.cursor = ''; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} if (moved) { renderList(); commit(); } down = null; return; }
+  if (!down) return;
+  const click = !down.moved && !down.multi && e.type === 'pointerup' && pointers === 0;
+  down = null; if (!click) return;
+  setRay(e);
+  if (meas.on) { const q = measPoint(); if (q) measClick(q); return; }
+  const hit = pickItem(); select(hit ? hit.id : null, !!hit);
+}
+
+/* measuring tool */
+const meas = {on: false, a: null, list: []}, measG = new THREE.Group(), prevG = new THREE.Group(); scene.add(measG, prevG);
+function measPoint() {
+  const targets = [itemsRoot, ...baseMeshes.filter(m => m.visible && m.userData.base !== 'ground')];
+  const h = ray.intersectObjects(targets, true)[0];
+  const v = h ? h.point.clone() : floorAt(0); if (!v) return null;
+  const p = toPlan(v); if (snap > 0) { p.x = Math.round(p.x / snap) * snap; p.y = Math.round(p.y / snap) * snap; }
+  return p;
+}
+function segObj(a, b, color, label) {
+  const g = new THREE.Group(), pa = P(a.x, a.y, a.z + 0.02), pb = P(b.x, b.y, b.z + 0.02);
+  const geo = new THREE.BufferGeometry().setFromPoints([pa, pb]);
+  const ln = new THREE.Line(geo, LM(color, true)); ln.renderOrder = 27; ln.layers.set(1); g.add(ln);
+  for (const p of [pa, pb]) { const s = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({color, depthTest: false})); s.scale.setScalar(0.16); s.position.copy(p); s.renderOrder = 27; s.layers.set(1); g.add(s); }
+  if (label) { const t = tag(label, {fg: '#880e4f', border: color, px: 18}); t.position.copy(pa.clone().add(pb).multiplyScalar(0.5)); g.add(t); }
+  return g;
+}
+const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+function clearGroup(g) { for (const ch of [...g.children]) { freeGroup(ch); g.remove(ch); } }
+function drawPreview(q) { clearGroup(prevG); prevG.add(segObj(meas.a, q, '#e91e63', fu(dist(meas.a, q)))); dirty(); }
+function measClick(q) {
+  if (!meas.a) { meas.a = q; clearGroup(prevG); prevG.add(segObj(q, q, '#e91e63')); updMeas(); dirty(); return; }
+  const a = meas.a; meas.a = null; clearGroup(prevG);
+  meas.list.push({a, b: q}); measG.add(segObj(a, q, '#e91e63', fu(dist(a, q)))); updMeas(); dirty();
+}
+function updMeas() {
+  $('#meas').hidden = !meas.on;
+  $('#measHelp').textContent = meas.a ? 'اضغط على النقطة الثانية' : 'اضغط على النقطة الأولى في المجسم';
+  $('#measList').innerHTML = meas.list.slice(-5).map(m => {
+    const d = dist(m.a, m.b), hz = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y);
+    return `<li><b>${fu(d)}</b> <small>أفقي ${fu(hz)} · ΔX ${fu(Math.abs(m.b.x - m.a.x))} · ΔY ${fu(Math.abs(m.b.y - m.a.y))}${Math.abs(m.b.z - m.a.z) > 0.005 ? ' · ارتفاع ' + fu(Math.abs(m.b.z - m.a.z)) : ''}</small></li>`;
+  }).join('');
+}
+function toggleMeasure(on = !meas.on) { meas.on = on; meas.a = null; clearGroup(prevG); if (!on) { meas.list = []; clearGroup(measG); } $('#mBtn').setAttribute('aria-pressed', String(on)); canvas.style.cursor = on ? 'crosshair' : ''; updMeas(); dirty(); }
+$('#mBtn').addEventListener('click', () => toggleMeasure());
+$('#measEnd').addEventListener('click', () => toggleMeasure(false));
+$('#measClr').addEventListener('click', () => { meas.list = []; meas.a = null; clearGroup(measG); clearGroup(prevG); updMeas(); dirty(); });
+
+/* ---------- history & persistence ---------- */
+const hist = {stack: [], i: -1};
+function commit() {
+  const s = JSON.stringify(items); if (hist.stack[hist.i] === s) return;
+  hist.stack.splice(hist.i + 1); hist.stack.push(s); if (hist.stack.length > 150) hist.stack.shift(); hist.i = hist.stack.length - 1;
+  updUndo(); saveLocal();
+}
+function restore(s) { items = JSON.parse(s); syncAll(); updUndo(); saveLocal(); }
+function undo() { if (hist.i > 0) { hist.i--; restore(hist.stack[hist.i]); } }
+function redo() { if (hist.i < hist.stack.length - 1) { hist.i++; restore(hist.stack[hist.i]); } }
+function updUndo() { $('#undo').disabled = hist.i <= 0; $('#redo').disabled = hist.i >= hist.stack.length - 1; }
+$('#undo').addEventListener('click', undo); $('#redo').addEventListener('click', redo);
+const LS = 'wh3d-planner-v1';
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({items, planId, name: $('#pName').value, unit, snap, layers, mode})); } catch (_) {} }
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (_) { return null; } }
+function sane(a) {
+  if (!Array.isArray(a)) return null;
+  const seen = new Set(), n = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  return a.filter(o => o && typeof o === 'object' && TYPES[o.t]).slice(0, 3000).map(o => {
+    const d = TYPES[o.t]; let id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40) || uid(); if (seen.has(id)) id = uid(); seen.add(id);
+    return {id, t: o.t, n: String(o.n || d.n).slice(0, 60), L: n(o.L, d.d[0], 0.01, 500), W: n(o.W, d.d[1], 0.01, 500), H: n(o.H, d.d[2] || 0.01, 0.01, 60),
+      x: n(o.x, L / 2, -500, 500), y: n(o.y, W / 2, -500, 500), z: n(o.z, 0, 0, 60), r: ((n(o.r, 0, -3600, 3600) % 360) + 360) % 360,
+      c: /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : d.c, lv: STORE(o.t) ? Math.round(n(o.lv, d.lv || 1, 1, 20)) : 0, lk: !!o.lk, ex: o.ex ? 1 : 0};
+  });
+}
+function example() {
+  return sane([
+    {id: 'ex1', t: 'rack', n: 'مثال: رف تخزين', L: 8.1, W: 1.1, H: 6, lv: 4, c: '#1f5fa8', x: 54.05, y: 24.55, z: 0, r: 0, ex: 1},
+    ...[0, 1, 2].map(i => ({id: 'ex2' + i, t: 'loaded', n: `مثال: طبلية ${i + 1}`, L: 1.2, W: 1.0, H: 1.5, c: '#5b8def', x: 50.6 + i * 1.4, y: 23.0, z: 0, r: 0, ex: 1})),
+    {id: 'ex3', t: 'loaded', n: 'مثال: طبلية على الرف', L: 1.2, W: 1.0, H: 1.2, c: '#43a047', x: 51.4, y: 24.55, z: 1.48, r: 0, ex: 1},
+    {id: 'ex4', t: 'zone', n: 'مثال: منطقة استلام', L: 8, W: 5, H: 0.01, c: '#26a69a', x: 24, y: 26.5, z: 0, r: 0, ex: 1},
+  ]);
+}
+function clean() { return items.map(i => ({...i})); }
+
+/* export / import / picture */
+const dlP = window.claude && typeof window.claude.use === 'function' ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function saveFile(name, data) {
+  const dl = await dlP;
+  if (dl) {
+    try { await dl.save({filename: name, data}); toast('جاهز للحفظ على جهازك'); }
+    catch (e) { if (e && e.code === 'declined') return; toast(e && e.code === 'host_unavailable' ? 'هذا التطبيق ما يحفظ ملفات. افتح الصفحة من المتصفح أو الكمبيوتر.' : 'ما قدرت أحفظ الملف هنا.'); }
+    return;
+  }
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type: 'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+$('#xJson').addEventListener('click', () => saveFile('warehouse-plan.json', JSON.stringify({app: 'warehouse-planner', v: 1, name: $('#pName').value.trim(), warehouse: {L, W}, items: clean()}, null, 1)));
+$('#xPng').addEventListener('click', () => { scaleTags(); renderer.render(scene, cam()); canvas.toBlob(b => { if (b) saveFile('warehouse-plan.png', b); }, 'image/png'); });
+$('#iJson').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()), list = sane(Array.isArray(j) ? j : j.items);
+    if (!list) throw new Error('bad');
+    items = list; sel = null; if (j.name) $('#pName').value = String(j.name).slice(0, 60); planId = null;
+    syncAll(); commit(); toast(`انفتح الملف: ${list.length} عنصر`, {t: 'تراجع', f: undo});
+  } catch (_) { toast('الملف هذا ما هو مخطط صالح. اختر ملف JSON صدّرته من هنا.'); }
+});
+
+/* shared saving (claude.ai database) */
+let plansCol = null, plans = [];
+const stat = t => { $('#sStat').textContent = t; };
+async function initDb() {
+  const plansUl = $('#plans');
+  if (!(window.claude && typeof window.claude.use === 'function')) { dbAbsent(); return; }
+  plansUl.innerHTML = '<li class="note" style="padding:8px 0">جاري تحميل المخططات المحفوظة…</li>';
+  let db = null; try { db = await window.claude.use('db'); } catch (_) { db = null; }
+  if (!db) { dbAbsent(); return; }
+  plansCol = db.collection('plans'); $('#dbActs').hidden = false;
+  const timer = setTimeout(() => stat('ما قدرت أوصل للمخططات المحفوظة الحين؛ ممكن تكون القائمة قديمة. مسودتك محفوظة في هذا المتصفح.'), 10000);
+  plansCol.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    plans = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    renderPlans();
+  }, () => { clearTimeout(timer); stat('تعذر تحميل المخططات المحفوظة. استخدم تصدير JSON لحفظ نسخة.'); plansUl.innerHTML = ''; });
+}
+function dbAbsent() { $('#dbActs').hidden = true; $('#plans').innerHTML = '<li class="note" style="padding:8px 0">الحفظ المشترك يشتغل لما تفتح الصفحة داخل Claude. هنا تنحفظ مسودتك في هذا المتصفح، ولنقلها لجهاز ثاني استخدم تصدير JSON.</li>'; }
+function renderPlans() {
+  const ul = $('#plans');
+  if (!plans.length) { ul.innerHTML = '<li class="note" style="padding:8px 0">ما فيه مخططات محفوظة لسه. اكتب اسم واضغط «حفظ».</li>'; return; }
+  ul.innerHTML = plans.map(p => {
+    const d = p.updatedAt ? new Date(p.updatedAt) : null, when = d && !isNaN(d) ? d.toLocaleString('ar-SA-u-nu-latn', {dateStyle: 'medium', timeStyle: 'short'}) : '';
+    return `<li class="plan"><span><span class="nm">${esc(p.name || 'بدون اسم')}${p.id === planId ? ' · الحالي' : ''}</span><span class="dm">${Number(p.n) || 0} عنصر${when ? ' · ' + esc(when) : ''}</span></span><button type="button" data-open="${esc(p.id)}">فتح</button><button type="button" class="danger" data-del="${esc(p.id)}">حذف</button></li>`;
+  }).join('');
+}
+$('#plans').addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if (o) {
+    const p = plans.find(x => x.id === o.dataset.open); const list = p && sane(JSON.parse(JSON.stringify(p.items || [])));
+    if (!list) { toast('ما قدرت أفتح هذا المخطط.'); return; }
+    items = list; sel = null; planId = p.id; $('#pName').value = p.name || ''; syncAll(); commit(); renderPlans();
+    toast(`انفتح «${p.name || 'مخطط'}»`, {t: 'تراجع', f: undo});
+  }
+  if (d) {
+    if (!d.dataset.armed) { d.textContent = 'تأكيد'; d.dataset.armed = '1'; setTimeout(() => { if (d.isConnected) { d.textContent = 'حذف'; delete d.dataset.armed; } }, 4000); return; }
+    try { await plansCol.doc(d.dataset.del).delete(); if (planId === d.dataset.del) planId = null; stat('انحذف المخطط.'); } catch (err) { stat(dbMsg(err)); }
+  }
+});
+function dbMsg(e) {
+  const c = e && e.code;
+  if (c === 'quota_exceeded') return 'مساحة الحفظ ممتلئة. احذف مخطط قديم ثم احفظ مرة ثانية.';
+  if (c === 'invalid_argument') return 'المخطط أكبر من الحد المسموح للحفظ هنا. صدّره كملف JSON.';
+  if (c === 'resource_exhausted') return 'كثرت محاولات الحفظ. انتظر لحظة وجرب مرة ثانية.';
+  if (c === 'unavailable') return 'الاتصال متقطع. جرب الحفظ بعد لحظة.';
+  return 'ما عندك صلاحية الحفظ في هذه الصفحة. صدّر المخطط كملف JSON بدلاً من ذلك.';
+}
+async function savePlan(asNew) {
+  if (!plansCol) return;
+  const name = $('#pName').value.trim() || 'مخطط بدون اسم', ref = !asNew && planId ? plansCol.doc(planId) : plansCol.doc();
+  const body = {name, items: clean(), n: items.length, updatedAt: new Date().toISOString()};
+  $('#sSave').disabled = $('#sNew').disabled = true; stat('جاري الحفظ…');
+  try {
+    try { await ref.set(body); } catch (e) { if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 800 + Math.random() * 800)); await ref.set(body); } else throw e; }
+    planId = ref.id; saveLocal(); renderPlans();
+    stat(`انحفظ «${name}» الساعة ${new Date().toLocaleTimeString('ar-SA-u-nu-latn', {hour: 'numeric', minute: '2-digit'})}.`);
+  } catch (e) { stat(dbMsg(e)); }
+  $('#sSave').disabled = $('#sNew').disabled = false;
+}
+$('#sSave').addEventListener('click', () => savePlan(false));
+$('#sNew').addEventListener('click', () => savePlan(true));
+$('#pName').addEventListener('change', saveLocal);
+
+/* ---------- toast & keyboard ---------- */
+let toastT = 0;
+function toast(msg, act) {
+  const t = $('#toast'); t.replaceChildren(); const s = document.createElement('span'); s.textContent = msg; t.append(s);
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act.t; b.addEventListener('click', () => { act.f(); t.hidden = true; }); t.append(b); }
+  t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, act ? 6500 : 3500);
+}
+function arrowDir(code) {
+  let fx = 0, fy = 1;
+  if (mode !== 'plan') { const t = ctl3.target; fx = t.x - cam3.position.x; fy = -(t.z - cam3.position.z); }
+  const a = Math.round(Math.atan2(fy, fx) / (Math.PI / 2)) * (Math.PI / 2), f = [Math.round(Math.cos(a)), Math.round(Math.sin(a))], rt = [f[1], -f[0]];
+  return {ArrowUp: f, ArrowDown: [-f[0], -f[1]], ArrowRight: rt, ArrowLeft: [-rt[0], -rt[1]]}[code];
+}
+let nudgeT = 0;
+addEventListener('keydown', e => {
+  const tg = e.target;
+  if (tg && (/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName) || tg.isContentEditable)) { if (e.key === 'Escape') tg.blur(); return; }
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
+  if (mod && e.code === 'KeyD') { e.preventDefault(); dup(); return; }
+  if (mod) return;
+  if (e.key === 'Escape') { if (meas.on) toggleMeasure(false); else select(null, false); return; }
+  if (e.code === 'KeyM') { toggleMeasure(); return; }
+  const it = byId(sel); if (!it) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(it.id); return; }
+  if (e.code === 'KeyR') { rotate90(); return; }
+  const d = arrowDir(e.key);
+  if (d && !it.lk) {
+    e.preventDefault(); const st = (snap || 0.01) * (e.shiftKey ? 10 : 1);
+    shiftRiders(riders(it), d[0] * st, d[1] * st); it.x = r4(it.x + d[0] * st); it.y = r4(it.y + d[1] * st); place(it); recheck(); buildClr(); updSelUI(); shadowDirty();
+    clearTimeout(nudgeT); nudgeT = setTimeout(() => { renderList(); commit(); }, 400);
+  }
+});
+
+/* ---------- unit & snap controls ---------- */
+document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setUnit(b.dataset.unit)));
+function setUnit(u) {
+  if (u === unit) return;
+  const keep = {}; for (const k of ['L', 'W', 'H', 'X', 'Y', 'Z']) keep[k] = toM(num(F('a', k).value)); keep.gap = toM(num($('#aGap').value));
+  unit = u;
+  for (const k in keep) { const el = k === 'gap' ? $('#aGap') : F('a', k); el.value = isNaN(keep[k]) ? '' : fld(keep[k]); }
+  document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === u)));
+  setUnits(); updAddSum(); updSelUI(); renderList(); buildDims(byId(sel)); buildClr(); updMeas(); clearGroup(measG); meas.list.forEach(m => measG.add(segObj(m.a, m.b, '#e91e63', fu(dist(m.a, m.b))))); saveLocal(); dirty();
+}
+$('#snap').addEventListener('change', e => { snap = Number(e.target.value) || 0; saveLocal(); });
+
+/* ---------- boot ---------- */
+$('#whdims').textContent = `${L.toFixed(2)} × ${W.toFixed(2)} م · ${Math.round(L * W).toLocaleString('en-US')} م² · ارتفاع ${S.H} م`;
+const saved = loadLocal();
+if (saved) {
+  items = sane(saved.items) || []; planId = typeof saved.planId === 'string' ? saved.planId : null;
+  $('#pName').value = typeof saved.name === 'string' ? saved.name.slice(0, 60) : '';
+  if (saved.unit === 'cm') { unit = 'cm'; document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === 'cm'))); }
+  if ([0, 0.01, 0.05, 0.1, 0.25, 0.5, 1].includes(saved.snap)) snap = saved.snap;
+  if (saved.layers) for (const k in layers) if (typeof saved.layers[k] === 'boolean') layers[k] = saved.layers[k];
+} else items = example();
+$('#snap').value = String(snap);
+$('#aGap').value = fld(0.1);
+setUnits(); chooseType(addType); applyTheme();
+resize(); setView('aerial');
+if (saved && saved.mode === 'plan') setMode('plan'); else applyLayers();
+syncAll(); commit();
+if (!saved && byId('ex1')) select('ex1');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const o of objs.values()) o.sig = ''; items.forEach(syncItem); items.forEach(it => setOutline(it.id)); buildDims(byId(sel)); buildClr(); dirty(); });
+initDb();
+(function loop() { requestAnimationFrame(loop); ctl.update(); if (!needs) return; needs = false; scaleTags(); renderer.render(scene, cam()); })();
+}
+</script>
+
+</body></html>
