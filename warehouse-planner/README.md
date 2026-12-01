@@ -1,9 +1,11 @@
 # Warehouse planner (3D)
 
 One self-contained HTML file (`index.html`) for planning the 77.92 × 39.66 m warehouse.
-Open it in any desktop browser; it works offline because three.js r147 (MIT) is embedded in the file.
+Open it in any desktop browser; it works offline because three.js r147 (MIT) and the IBM Plex Sans Arabic font (SIL OFL) are embedded in the file.
 
 - Add racks, shelving, pallets, boxes, containers, cabins, tanks, partitions, floor zones, a forklift or a custom box by exact length, width and height (metres or centimetres).
+- Forklift aisles are items too: add, move, resize, rotate or delete them. Plans saved before this change get the two original aisles (D3 3.90 m and the 1 m middle aisle) added back.
+- Custom objects, cartons and tanks can sit on a pallet (1.20 x 1.00, 1.20 x 0.80, 1.10 x 1.10 or sized to the object), or be placed on the nearest empty pallet in the plan.
 - Position is the item's corner: X from the D1 end wall, Y from the doors wall. Leave X/Y empty to drop it into the nearest free spot.
 - Repeat rows (along length, along width, stacked) with a set gap.
 - Warnings for overlaps with columns, the forklift, other items, and for items on aisles or outside the walls. Free distance to the nearest wall or object on all four sides.
