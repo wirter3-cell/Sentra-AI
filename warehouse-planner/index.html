@@ -201,7 +201,7 @@ details.layers summary{cursor:pointer}
     <h3>إشغال أرضية الأقسام</h3>
     <div id="secs"></div>
     <p class="note" id="secNote"></p>
-    <div class="lh"><h3>العناصر المضافة</h3><button type="button" id="delEx" hidden>حذف الأمثلة</button><button type="button" id="delAll" class="danger">حذف الكل</button></div>
+    <div class="lh"><h3>العناصر المضافة</h3><button type="button" id="delAll" class="danger">حذف الكل</button></div>
     <ul class="list" id="list"></ul>
   </section>
 
@@ -888,7 +888,7 @@ function updSelUI(skipFocused) {
 $('#eDup').addEventListener('click', dup);
 function dup() {
   const it = byId(sel); if (!it) return;
-  const c = {...it, id: uid(), n: `${it.n} (نسخة)`.slice(0, 60), lk: false, ex: 0};
+  const c = {...it, id: uid(), n: `${it.n} (نسخة)`.slice(0, 60), lk: false};
   const pos = findFree({...c}, {x: it.x, y: it.y}) || {x: it.x + 0.5, y: it.y + 0.5};
   c.x = r4(pos.x); c.y = r4(pos.y);
   items.push(c); syncAll(); commit(); select(c.id); ensureVisible(c); toast(`انضافت نسخة من «${it.n}»`);
@@ -917,7 +917,6 @@ function renderList() {
     return `<div class="sec"><div class="l"><span>القسم ${s.k}</span><span>${nf.format(a + b)} / ${nf.format(s.area)} م² · ${Math.round(pa + pb)}%</span></div><div class="track" title="رمادي: البضاعة الحالية · برتقالي: اللي أضفته"><i style="width:${pa.toFixed(2)}%;background:#9aa3ab"></i><i style="width:${pb.toFixed(2)}%;background:#ff5a1f"></i></div></div>`;
   }).join('');
   $('#secNote').textContent = layers.stock ? 'الرمادي طبليات السولار الموجودة، والبرتقالي العناصر اللي أضفتها على الأرض.' : 'البضاعة الحالية مخفية، فالنسب تحسب اللي أضفته فقط.';
-  $('#delEx').hidden = !items.some(i => i.ex);
   const L2 = $('#list');
   if (!items.length) { L2.innerHTML = '<li><div class="empty"><strong>المخطط فاضي</strong>روح لتبويب «إضافة»، اختر نوع العنصر واكتب مقاساته.</div></li>'; return; }
   L2.innerHTML = items.map(it => {
@@ -935,7 +934,6 @@ function twoStep(btn, label, fn) {
   });
 }
 twoStep($('#delAll'), 'حذف الكل', () => { const n = items.length; items = []; sel = null; syncAll(); commit(); toast(`انحذف ${n} عنصر`, {t: 'تراجع', f: undo}); });
-$('#delEx').addEventListener('click', () => { items = items.filter(i => !i.ex); syncAll(); commit(); toast('انحذفت الأمثلة', {t: 'تراجع', f: undo}); });
 
 /* ---------- camera ---------- */
 const VIEWS = {
@@ -1104,20 +1102,12 @@ function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || 'null
 function sane(a) {
   if (!Array.isArray(a)) return null;
   const seen = new Set(), n = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  return a.filter(o => o && typeof o === 'object' && TYPES[o.t]).slice(0, 3000).map(o => {
+  return a.filter(o => o && typeof o === 'object' && TYPES[o.t] && !o.ex).slice(0, 3000).map(o => {
     const d = TYPES[o.t]; let id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40) || uid(); if (seen.has(id)) id = uid(); seen.add(id);
     return {id, t: o.t, n: String(o.n || d.n).slice(0, 60), L: n(o.L, d.d[0], 0.01, 500), W: n(o.W, d.d[1], 0.01, 500), H: n(o.H, d.d[2] || 0.01, 0.01, 60),
       x: n(o.x, L / 2, -500, 500), y: n(o.y, W / 2, -500, 500), z: n(o.z, 0, 0, 60), r: ((n(o.r, 0, -3600, 3600) % 360) + 360) % 360,
-      c: /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : d.c, lv: STORE(o.t) ? Math.round(n(o.lv, d.lv || 1, 1, 20)) : 0, lk: !!o.lk, ex: o.ex ? 1 : 0};
+      c: /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : d.c, lv: STORE(o.t) ? Math.round(n(o.lv, d.lv || 1, 1, 20)) : 0, lk: !!o.lk};
   });
-}
-function example() {
-  return sane([
-    {id: 'ex1', t: 'rack', n: 'مثال: رف تخزين', L: 8.1, W: 1.1, H: 6, lv: 4, c: '#1f5fa8', x: 54.05, y: 24.55, z: 0, r: 0, ex: 1},
-    ...[0, 1, 2].map(i => ({id: 'ex2' + i, t: 'loaded', n: `مثال: طبلية ${i + 1}`, L: 1.2, W: 1.0, H: 1.5, c: '#5b8def', x: 50.6 + i * 1.4, y: 23.0, z: 0, r: 0, ex: 1})),
-    {id: 'ex3', t: 'loaded', n: 'مثال: طبلية على الرف', L: 1.2, W: 1.0, H: 1.2, c: '#43a047', x: 51.4, y: 24.55, z: 1.48, r: 0, ex: 1},
-    {id: 'ex4', t: 'zone', n: 'مثال: منطقة استلام', L: 8, W: 5, H: 0.01, c: '#26a69a', x: 24, y: 26.5, z: 0, r: 0, ex: 1},
-  ]);
 }
 function clean() { return items.map(i => ({...i})); }
 
@@ -1264,14 +1254,13 @@ if (saved) {
   if (saved.unit === 'cm') { unit = 'cm'; document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === 'cm'))); }
   if ([0, 0.01, 0.05, 0.1, 0.25, 0.5, 1].includes(saved.snap)) snap = saved.snap;
   if (saved.layers) for (const k in layers) if (typeof saved.layers[k] === 'boolean') layers[k] = saved.layers[k];
-} else items = example();
+}
 $('#snap').value = String(snap);
 $('#aGap').value = fld(0.1);
 setUnits(); chooseType(addType); applyTheme();
 resize(); setView('aerial');
 if (saved && saved.mode === 'plan') setMode('plan'); else applyLayers();
 syncAll(); commit();
-if (!saved && byId('ex1')) select('ex1');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const o of objs.values()) o.sig = ''; items.forEach(syncItem); items.forEach(it => setOutline(it.id)); buildDims(byId(sel)); buildClr(); dirty(); });
