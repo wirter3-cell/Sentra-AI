@@ -8,6 +8,9 @@ Open it in any desktop browser; it works offline because three.js r147 (MIT) is 
 - Repeat rows (along length, along width, stacked) with a set gap.
 - Warnings for overlaps with columns, the forklift, other items, and for items on aisles or outside the walls. Free distance to the nearest wall or object on all four sides.
 - 3D and plan (top) views, a measuring tool, undo/redo, keyboard nudging (arrows, Shift, R, Delete).
+- Multi-select (Shift/Ctrl+click, box select with the mouse, or the multi-select button on touch): move, rotate, align, distribute, duplicate, drop, lock or delete a group together. Ctrl+A selects all.
+- Export: AutoCAD DXF (R12, layers per item type, millimetres or metres, locked title block), 2D plan as PDF (A3) or PNG with an item schedule, and a screenshot of the current view.
+- Every export carries the credit: Abdulaziz Alsahbi, employee no. 1200, Desert Technologies Industries.
 - The draft saves in the browser automatically; export/import JSON to move a plan between devices or between this file and the online page.
 
 The warehouse geometry comes from the earlier "Warehouse 3D Model" scene data, with the solar-panel stock in Section 2 removed, and is embedded in the page.

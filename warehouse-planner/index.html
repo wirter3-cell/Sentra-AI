@@ -1,5 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>مخطط المستودع 3D</title>
+<meta name="author" content="Abdulaziz Alsahbi, Employee No. 1200, Desert Technologies Industries">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +30,13 @@ button{cursor:pointer}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-size:26px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
 .ph p{margin:4px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.credit{margin:8px 0 0;font-size:13px;color:var(--ink);font-weight:500}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.exp button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:60px}
+.exp b{font-size:14px;font-weight:600}
+.exp span{font-size:13px;color:var(--muted)}
+.exp .main{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+.exp button:disabled{opacity:.5;cursor:progress}
 h3{font-size:14px;margin:18px 0 8px;font-weight:600}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px -16px 0;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 2px 8px;font-size:14px;color:var(--muted);white-space:nowrap}
@@ -52,7 +60,7 @@ section[role=tabpanel]{padding-top:14px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rowr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr);gap:8px;align-items:end}
-.btn,.acts button,.acts label,.lh button,.rowr button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:8px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.btn,.acts button,.acts label,.lh button,.rowr button,.grid2 button,.rowd button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:8px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
 .primary{width:100%;margin-top:12px;background:var(--act)!important;color:var(--act-ink)!important;border:0!important;border-radius:10px;min-height:48px;font-weight:700;font-size:16px}
 .danger{color:var(--bad)!important}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -130,6 +138,15 @@ details.layers summary{cursor:pointer}
 .meas .acts button{min-height:34px;font-size:13px;padding:4px 10px}
 #toast{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));right:50%;transform:translateX(50%);background:var(--ink);color:var(--panel);border-radius:10px;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:4;max-width:calc(100% - 24px);box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #toast button{background:var(--act);color:var(--act-ink);border:0;border-radius:7px;padding:4px 10px;font-weight:600;font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rowd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.rowd .f{margin-top:0}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mhead b{font-size:18px}
+.mhead span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:8px 0 0}
+.chips li{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#marq{position:absolute;border:1.5px dashed var(--sel);background:color-mix(in srgb,var(--sel) 12%,transparent);pointer-events:none;z-index:3}
 @media (max-width:760px){
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   #view{grid-row:1}
@@ -152,9 +169,10 @@ details.layers summary{cursor:pointer}
       <div><h1>مخطط المستودع</h1><p id="whdims"></p></div>
       <div class="seg" role="group" aria-label="وحدة القياس"><button type="button" data-unit="m" aria-pressed="true">متر</button><button type="button" data-unit="cm" aria-pressed="false">سم</button></div>
     </div>
+    <p class="credit">إعداد: عبدالعزيز الصحبي · الرقم الوظيفي 1200 · مصنع تكنولوجيات الصحراء</p>
     <nav class="tabs" role="tablist" aria-label="الأقسام">
       <button type="button" role="tab" id="t-add" aria-controls="p-add" aria-selected="true">إضافة</button>
-      <button type="button" role="tab" id="t-sel" aria-controls="p-sel" aria-selected="false">المحدد</button>
+      <button type="button" role="tab" id="t-sel" aria-controls="p-sel" aria-selected="false">المحدد <b id="selCnt" hidden></b></button>
       <button type="button" role="tab" id="t-list" aria-controls="p-list" aria-selected="false">العناصر <b id="cnt">0</b></button>
       <button type="button" role="tab" id="t-save" aria-controls="p-save" aria-selected="false">الحفظ</button>
     </nav>
@@ -179,7 +197,37 @@ details.layers summary{cursor:pointer}
   </section>
 
   <section id="p-sel" role="tabpanel" aria-labelledby="t-sel" hidden>
-    <div id="selEmpty" class="empty"><strong>ما فيه عنصر محدد</strong>اضغط على أي عنصر أضفته في المجسم أو في قائمة العناصر، وتطلع مقاساته هنا للتعديل.</div>
+    <div id="selEmpty" class="empty"><strong>ما فيه عنصر محدد</strong>اضغط على أي عنصر أضفته في المجسم أو في قائمة العناصر، وتطلع مقاساته هنا للتعديل. لتحديد أكثر من عنصر: Shift أو Ctrl مع الضغط، أو زر «تحديد متعدد» فوق.</div>
+    <div id="multiBody" hidden>
+      <div class="mhead"><b id="mCount"></b><span id="mSize"></span></div>
+      <ul class="chips" id="mNames"></ul>
+      <div class="row3">
+        <label class="f"><span>X من جهة D1</span><span class="in"><input id="mX" inputmode="decimal" autocomplete="off"><i class="u"></i></span></label>
+        <label class="f"><span>Y من البوابات</span><span class="in"><input id="mY" inputmode="decimal" autocomplete="off"><i class="u"></i></span></label>
+        <div class="f"><span>الدوران</span><button type="button" id="mRot" class="btn">تدوير 90°</button></div>
+      </div>
+      <p class="note">X و Y لركن المجموعة كلها. اسحب أي عنصر منها وتتحرك كلها مع بعض.</p>
+      <div id="mWarn" class="warn" role="status"></div>
+      <h3>محاذاة على حافة وحدة</h3>
+      <div class="grid2" id="mAlign">
+        <button type="button" data-al="xm">جهة D1</button><button type="button" data-al="xp">جهة D5</button>
+        <button type="button" data-al="ym">جهة البوابات</button><button type="button" data-al="yp">جهة الخلف</button>
+      </div>
+      <h3>توزيع</h3>
+      <div class="rowd">
+        <label class="f"><span>المسافة بينها</span><span class="in"><input id="mGap" inputmode="decimal" autocomplete="off" placeholder="بالتساوي"><i class="u"></i></span></label>
+        <button type="button" data-ds="x">على الطول</button><button type="button" data-ds="y">على العرض</button>
+      </div>
+      <p class="note">اترك المسافة فاضية وتتوزع بالتساوي بين أول عنصر وآخر عنصر، أو اكتب مسافة وتنرص بها.</p>
+      <h3>المسافة الفاضية حول المجموعة</h3>
+      <dl class="clr" id="mClr"></dl>
+      <div class="acts">
+        <button type="button" id="mDup">تكرار المجموعة</button>
+        <button type="button" id="mDrop">إنزال</button>
+        <button type="button" id="mLk">قفل</button>
+        <button type="button" id="mDel" class="danger">حذف</button>
+      </div>
+    </div>
     <div id="selBody" hidden>
       <div class="selhead"><span class="sw" id="eSw"></span><label class="f"><span>الاسم</span><input id="eN" autocomplete="off" maxlength="60"></label></div>
       <div id="eF"></div>
@@ -201,7 +249,7 @@ details.layers summary{cursor:pointer}
     <h3>إشغال أرضية الأقسام</h3>
     <div id="secs"></div>
     <p class="note" id="secNote"></p>
-    <div class="lh"><h3>العناصر المضافة</h3><button type="button" id="delAll" class="danger">حذف الكل</button></div>
+    <div class="lh"><h3>العناصر المضافة</h3><button type="button" id="selAll">تحديد الكل</button><button type="button" id="delAll" class="danger">حذف الكل</button></div>
     <ul class="list" id="list"></ul>
   </section>
 
@@ -214,14 +262,22 @@ details.layers summary{cursor:pointer}
     <p class="note" id="sStat" role="status"></p>
     <h3>المخططات المحفوظة</h3>
     <ul class="list" id="plans"></ul>
-    <h3>ملف</h3>
+    <h3>تصدير</h3>
+    <div class="exp" id="exp">
+      <button type="button" id="xDxf" class="main"><b>AutoCAD · DXF</b><span>طبقات وإحداثيات حقيقية</span></button>
+      <button type="button" id="xPdf"><b>مخطط 2D · PDF</b><span>ورق A3 للطباعة</span></button>
+      <button type="button" id="x2d"><b>مخطط 2D · صورة</b><span>PNG بدقة عالية</span></button>
+      <button type="button" id="xPng"><b>لقطة الشاشة</b><span>العرض الحالي كصورة</span></button>
+    </div>
+    <label class="f"><span>وحدة ملف AutoCAD</span><select id="dxfU"><option value="mm">مليمتر (المتر = 1000)</option><option value="m">متر</option></select></label>
+    <p class="note" id="xNote">ملف AutoCAD فيه كل نوع عناصر على طبقة لحاله، ونقطة 0,0 هي ركن المستودع عند جهة D1 وجدار البوابات. اسمك ورقمك الوظيفي مكتوبين في كل ملف يطلع من هنا.</p>
+    <h3>نسخة قابلة للتعديل</h3>
     <div class="acts">
       <button type="button" id="xJson">تصدير JSON</button>
       <label for="iJson">استيراد JSON</label>
-      <button type="button" id="xPng">صورة PNG</button>
     </div>
     <input type="file" id="iJson" accept=".json,application/json" hidden>
-    <p class="note">كل تعديل ينحفظ تلقائياً كمسودة في هذا المتصفح. ملف JSON ينقل المخطط لأي جهاز ثاني.</p>
+    <p class="note">كل تعديل ينحفظ تلقائياً كمسودة في هذا المتصفح. ملف JSON يرجع ينفتح هنا للتعديل، على نفس الجهاز أو جهاز ثاني.</p>
   </section>
 </aside>
 
@@ -237,6 +293,7 @@ details.layers summary{cursor:pointer}
       <option value="entry">من بوابة D3</option>
     </select>
     <button type="button" class="ib" id="mBtn" aria-pressed="false" title="قياس مسافة (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg><span>قياس</span></button>
+    <button type="button" class="ib" id="msBtn" aria-pressed="false" title="تحديد متعدد (أو Shift مع الضغط)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></svg><span>تحديد متعدد</span></button>
     <label class="snap" title="خطوة الالتقاط عند التحريك"><span>التقاط</span><select id="snap"><option value="0">بدون</option><option value="0.01">1 سم</option><option value="0.05">5 سم</option><option value="0.1">10 سم</option><option value="0.25">25 سم</option><option value="0.5">50 سم</option><option value="1">1 م</option></select></label>
     <button type="button" class="ib" id="undo" title="تراجع (Ctrl+Z)" aria-label="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button type="button" class="ib" id="redo" title="إعادة (Ctrl+Y)" aria-label="إعادة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
@@ -244,17 +301,18 @@ details.layers summary{cursor:pointer}
       <div class="pop" id="layers"></div>
     </details>
   </div>
-  <div class="hud"><span class="chip" id="xy">حرّك المؤشر على الأرضية</span><span class="chip" id="hint">اسحب للتدوير · العجلة للتقريب · اضغط عنصر لتحديده ثم اسحبه</span></div>
+  <div class="hud"><span class="chip" id="xy">حرّك المؤشر على الأرضية</span><span class="chip" id="hint">اسحب للتدوير · العجلة للتقريب · اضغط عنصر لتحديده ثم اسحبه · Shift للتحديد المتعدد</span></div>
   <div class="meas" id="meas" hidden>
     <b>القياس</b> <span id="measHelp" class="note"></span>
     <ol id="measList"></ol>
     <div class="acts"><button type="button" id="measClr">مسح القياسات</button><button type="button" id="measEnd">إغلاق القياس</button></div>
   </div>
+  <div id="marq" hidden></div>
   <div id="toast" role="status" hidden></div>
 </main>
 </div>
 
-<script type="application/json" id="scene-data">{"L":77.922,"W":39.66,"H":9.0,"groups":[{"name":"ground","color":"#7d8478","opacity":1,"boxes":[[38.961,19.83,-0.23,127.922,89.66,0.14]]},{"name":"slab","color":"#c9c8c2","opacity":1,"boxes":[[38.961,19.83,-0.08,78.322,40.06,0.16]]},{"name":"wall_base","color":"#9a9a94","opacity":1,"boxes":[[3.75,39.76,0.6,7.9,0.2,1.2],[15.95,39.76,0.6,13.9,0.2,1.2],[31.2,39.76,0.6,14.0,0.2,1.2],[46.85,39.76,0.6,14.7,0.2,1.2],[62.381,39.76,0.6,13.762,0.2,1.2],[74.342,39.76,0.6,7.56,0.2,1.2],[2.565,-0.1,0.6,5.53,0.2,1.2],[14.1625,-0.1,0.6,7.985,0.2,1.2],[20.3125,-0.1,0.6,1.715,0.2,1.2],[31.29,-0.1,0.6,10.56,0.2,1.2],[42.4354,-0.1,0.6,2.0507,0.2,1.2],[46.4878,-0.1,0.6,3.4542,0.2,1.2],[51.0424,-0.1,0.6,3.0551,0.2,1.2],[58.2397,-0.1,0.6,1.6593,0.2,1.2],[64.3107,-0.1,0.6,7.8827,0.2,1.2],[75.607,-0.1,0.6,5.03,0.2,1.2],[-0.1,19.83,0.6,0.2,39.66,1.2],[78.022,19.83,0.6,0.2,39.66,1.2]]},{"name":"wall_panel","color":"#e4e2da","opacity":1,"boxes":[[3.75,39.76,5.1,7.9,0.2,7.8],[15.95,39.76,5.1,13.9,0.2,7.8],[31.2,39.76,5.1,14.0,0.2,7.8],[46.85,39.76,5.1,14.7,0.2,7.8],[62.381,39.76,5.1,13.762,0.2,7.8],[74.342,39.76,5.1,7.56,0.2,7.8],[8.35,39.76,5.6,1.3,0.2,6.8],[23.55,39.76,5.6,1.3,0.2,6.8],[38.85,39.76,5.6,1.3,0.2,6.8],[54.85,39.76,5.6,1.3,0.2,6.8],[69.912,39.76,5.6,1.3,0.2,6.8],[2.565,-0.1,5.1,5.53,0.2,7.8],[14.1625,-0.1,5.1,7.985,0.2,7.8],[20.3125,-0.1,5.1,1.715,0.2,7.8],[31.29,-0.1,5.1,10.56,0.2,7.8],[42.4354,-0.1,5.1,2.0507,0.2,7.8],[46.4878,-0.1,5.1,3.4542,0.2,7.8],[51.0424,-0.1,5.1,3.0551,0.2,7.8],[58.2397,-0.1,5.1,1.6593,0.2,7.8],[64.3107,-0.1,5.1,7.8827,0.2,7.8],[75.607,-0.1,5.1,5.03,0.2,7.8],[7.75,-0.1,7.0,4.84,0.2,4.0],[18.805,-0.1,5.6,1.3,0.2,6.8],[23.59,-0.1,7.0,4.84,0.2,4.0],[38.99,-0.1,7.0,4.84,0.2,4.0],[44.1107,-0.1,5.6,1.3,0.2,6.8],[48.8649,-0.1,5.6,1.3,0.2,6.8],[54.99,-0.1,7.0,4.84,0.2,4.0],[59.7193,-0.1,5.6,1.3,0.2,6.8],[70.672,-0.1,7.0,4.84,0.2,4.0],[-0.1,19.83,5.1,0.2,39.66,7.8],[78.022,19.83,5.1,0.2,39.66,7.8]]},{"name":"column","color":"#d9d6cc","opacity":1,"boxes":[[15.635,4.8,4.5,0.3,0.3,9.0],[15.635,10.8,4.5,0.3,0.3,9.0],[15.635,16.8,4.5,0.3,0.3,9.0],[15.635,22.8,4.5,0.3,0.3,9.0],[15.635,28.8,4.5,0.3,0.3,9.0],[15.635,34.8,4.5,0.3,0.3,9.0],[31.475,4.8,4.5,0.3,0.3,9.0],[31.475,10.8,4.5,0.3,0.3,9.0],[31.475,16.8,4.5,0.3,0.3,9.0],[31.475,22.8,4.5,0.3,0.3,9.0],[31.475,28.8,4.5,0.3,0.3,9.0],[31.475,34.8,4.5,0.3,0.3,9.0],[47.102,4.8,4.5,0.3,0.3,9.0],[47.102,10.8,4.5,0.3,0.3,9.0],[47.102,16.8,4.5,0.3,0.3,9.0],[47.102,22.8,4.5,0.3,0.3,9.0],[47.102,28.8,4.5,0.3,0.3,9.0],[47.102,34.8,4.5,0.3,0.3,9.0],[63.012,4.8,4.5,0.3,0.3,9.0],[63.012,10.8,4.5,0.3,0.3,9.0],[63.012,16.8,4.5,0.3,0.3,9.0],[63.012,22.8,4.5,0.3,0.3,9.0],[63.012,28.8,4.5,0.3,0.3,9.0],[63.012,34.8,4.5,0.3,0.3,9.0],[0.15,0.15,4.5,0.3,0.3,9.0],[15.635,0.15,4.5,0.3,0.3,9.0],[31.475,0.15,4.5,0.3,0.3,9.0],[36.42,0.15,4.5,0.3,0.3,9.0],[41.56,0.15,4.5,0.3,0.3,9.0],[47.102,0.15,4.5,0.3,0.3,9.0],[63.012,0.15,4.5,0.3,0.3,9.0],[77.772,0.15,4.5,0.3,0.3,9.0],[0.15,39.51,4.5,0.3,0.3,9.0],[15.635,39.51,4.5,0.3,0.3,9.0],[31.475,39.51,4.5,0.3,0.3,9.0],[36.42,39.51,4.5,0.3,0.3,9.0],[41.56,39.51,4.5,0.3,0.3,9.0],[47.102,39.51,4.5,0.3,0.3,9.0],[63.012,39.51,4.5,0.3,0.3,9.0],[77.772,39.51,4.5,0.3,0.3,9.0],[0.15,9.915,4.5,0.3,0.3,9.0],[77.772,9.915,4.5,0.3,0.3,9.0],[0.15,20.05,4.5,0.3,0.3,9.0],[77.772,20.05,4.5,0.3,0.3,9.0],[0.15,29.745,4.5,0.3,0.3,9.0],[77.772,29.745,4.5,0.3,0.3,9.0]]},{"name":"roof_beam","color":"#b8bcc0","opacity":1,"boxes":[[15.635,19.83,8.65,0.24,39.66,0.5],[31.475,19.83,8.65,0.24,39.66,0.5],[47.102,19.83,8.65,0.24,39.66,0.5],[63.012,19.83,8.65,0.24,39.66,0.5],[0.15,19.83,8.65,0.24,39.66,0.5],[77.772,19.83,8.65,0.24,39.66,0.5],[38.961,4.8,8.65,77.922,0.16,0.2],[38.961,10.8,8.65,77.922,0.16,0.2],[38.961,16.8,8.65,77.922,0.16,0.2],[38.961,22.8,8.65,77.922,0.16,0.2],[38.961,28.8,8.65,77.922,0.16,0.2],[38.961,34.8,8.65,77.922,0.16,0.2]]},{"name":"main_door","color":"#2f5d8a","opacity":1,"boxes":[[7.75,-0.1,2.5,4.84,0.08,5.0],[23.59,-0.1,2.5,4.84,0.08,5.0],[38.99,-0.1,2.5,4.84,0.08,5.0],[54.99,-0.1,2.5,4.84,0.08,5.0],[70.672,-0.1,2.5,4.84,0.08,5.0]]},{"name":"door_frame","color":"#4a5560","opacity":1,"boxes":[[5.255,-0.05,2.575,0.15,0.3,5.15],[10.245,-0.05,2.575,0.15,0.3,5.15],[7.75,-0.05,5.075,5.14,0.3,0.15],[21.095,-0.05,2.575,0.15,0.3,5.15],[26.085,-0.05,2.575,0.15,0.3,5.15],[23.59,-0.05,5.075,5.14,0.3,0.15],[36.495,-0.05,2.575,0.15,0.3,5.15],[41.485,-0.05,2.575,0.15,0.3,5.15],[38.99,-0.05,5.075,5.14,0.3,0.15],[52.495,-0.05,2.575,0.15,0.3,5.15],[57.485,-0.05,2.575,0.15,0.3,5.15],[54.99,-0.05,5.075,5.14,0.3,0.15],[68.177,-0.05,2.575,0.15,0.3,5.15],[73.167,-0.05,2.575,0.15,0.3,5.15],[70.672,-0.05,5.075,5.14,0.3,0.15],[7.725,39.76,1.125,0.05,0.2,2.25],[8.975,39.76,1.125,0.05,0.2,2.25],[22.925,39.76,1.125,0.05,0.2,2.25],[24.175,39.76,1.125,0.05,0.2,2.25],[38.225,39.76,1.125,0.05,0.2,2.25],[39.475,39.76,1.125,0.05,0.2,2.25],[54.225,39.76,1.125,0.05,0.2,2.25],[55.475,39.76,1.125,0.05,0.2,2.25],[69.287,39.76,1.125,0.05,0.2,2.25],[70.537,39.76,1.125,0.05,0.2,2.25],[18.18,-0.1,1.125,0.05,0.2,2.25],[19.43,-0.1,1.125,0.05,0.2,2.25],[43.4857,-0.1,1.125,0.05,0.2,2.25],[44.7357,-0.1,1.125,0.05,0.2,2.25],[48.2399,-0.1,1.125,0.05,0.2,2.25],[49.4899,-0.1,1.125,0.05,0.2,2.25],[59.0943,-0.1,1.125,0.05,0.2,2.25],[60.3443,-0.1,1.125,0.05,0.2,2.25]]},{"name":"exit_door","color":"#8a9399","opacity":1,"boxes":[[8.045,39.76,1.1,0.59,0.08,2.2],[8.655,39.76,1.1,0.59,0.08,2.2],[23.245,39.76,1.1,0.59,0.08,2.2],[23.855,39.76,1.1,0.59,0.08,2.2],[38.545,39.76,1.1,0.59,0.08,2.2],[39.155,39.76,1.1,0.59,0.08,2.2],[54.545,39.76,1.1,0.59,0.08,2.2],[55.155,39.76,1.1,0.59,0.08,2.2],[69.607,39.76,1.1,0.59,0.08,2.2],[70.217,39.76,1.1,0.59,0.08,2.2],[18.5,-0.1,1.1,0.59,0.08,2.2],[19.11,-0.1,1.1,0.59,0.08,2.2],[43.8057,-0.1,1.1,0.59,0.08,2.2],[44.4157,-0.1,1.1,0.59,0.08,2.2],[48.5599,-0.1,1.1,0.59,0.08,2.2],[49.1699,-0.1,1.1,0.59,0.08,2.2],[59.4143,-0.1,1.1,0.59,0.08,2.2],[60.0243,-0.1,1.1,0.59,0.08,2.2]]},{"name":"exit_sign","color":"#00e676","opacity":1,"boxes":[[8.35,39.63,2.575,0.5,0.06,0.25],[23.55,39.63,2.575,0.5,0.06,0.25],[38.85,39.63,2.575,0.5,0.06,0.25],[54.85,39.63,2.575,0.5,0.06,0.25],[69.912,39.63,2.575,0.5,0.06,0.25],[18.805,0.03,2.575,0.5,0.06,0.25],[44.1107,0.03,2.575,0.5,0.06,0.25],[48.8649,0.03,2.575,0.5,0.06,0.25],[59.7193,0.03,2.575,0.5,0.06,0.25]]},{"name":"emerg_box","color":"#d32f2f","opacity":1,"boxes":[[9.65,39.535,1.25,0.7,0.25,0.9],[40.15,39.535,1.25,0.7,0.25,0.9],[71.212,39.535,1.25,0.7,0.25,0.9],[2.8782,0.125,1.25,0.7,0.25,0.9],[43.0059,0.125,1.25,0.7,0.25,0.9],[60.8252,0.125,1.25,0.7,0.25,0.9],[66.9076,0.125,1.25,0.7,0.25,0.9],[0.125,19.12,1.25,0.25,0.74,0.9],[77.797,19.59,1.25,0.25,0.54,0.9]]},{"name":"walkway","color":"#43a047","opacity":0.85,"boxes":[[38.961,0.5,0.003,77.922,1.0,0.006],[38.961,39.16,0.003,77.922,1.0,0.006],[0.5,19.83,0.003,1.0,37.66,0.006],[77.422,19.83,0.003,1.0,37.66,0.006]]},{"name":"loading","color":"#f4a259","opacity":0.85,"boxes":[[38.99,6.0,0.003,10.0,10.0,0.006]]},{"name":"aisle","color":"#ffd54f","opacity":0.85,"boxes":[[38.961,19.83,0.0027,75.922,1.0,0.0054],[38.99,24.83,0.0027,3.9,27.66,0.0054]]},{"name":"mark_yellow","color":"#ffc400","opacity":1,"boxes":[[38.961,19.33,0.0045,75.922,0.1,0.009],[38.961,20.33,0.0045,75.922,0.1,0.009],[37.04,15.165,0.0045,0.1,8.33,0.009],[40.94,15.165,0.0045,0.1,8.33,0.009],[37.04,29.495,0.0045,0.1,18.33,0.009],[40.94,29.495,0.0045,0.1,18.33,0.009],[38.99,11.0,0.0045,10.0,0.1,0.009],[33.99,6.0,0.0045,0.1,10.0,0.009],[43.99,6.0,0.0045,0.1,10.0,0.009],[38.961,1.0,0.0045,75.922,0.1,0.009],[38.961,38.66,0.0045,75.922,0.1,0.009],[1.0,19.83,0.0045,0.1,37.66,0.009],[76.922,19.83,0.0045,0.1,37.66,0.009]]},{"name":"sec1","color":"#90caf9","opacity":0.55,"boxes":[[17.495,10.165,0.0015,32.99,18.33,0.003],[35.515,15.165,0.0015,3.05,8.33,0.003]]},{"name":"sec2","color":"#a5d6a7","opacity":0.55,"boxes":[[60.456,10.165,0.0015,32.932,18.33,0.003],[42.465,15.165,0.0015,3.05,8.33,0.003]]},{"name":"sec3","color":"#ce93d8","opacity":0.55,"boxes":[[19.02,29.495,0.0015,36.04,18.33,0.003]]},{"name":"sec4","color":"#ffcc80","opacity":0.55,"boxes":[[58.931,29.495,0.0015,35.982,18.33,0.003]]},{"name":"forklift_body","color":"#f5a300","opacity":1,"boxes":[[38.99,4.95,0.7,1.1,1.9,0.9]]},{"name":"forklift_dark","color":"#2b2b2b","opacity":1,"boxes":[[38.99,3.875,0.75,1.1,0.25,1.0],[39.53,4.25,0.25,0.12,0.5,0.5],[38.45,4.25,0.25,0.12,0.5,0.5],[39.53,5.65,0.25,0.12,0.5,0.5],[38.45,5.65,0.25,0.12,0.5,0.5],[39.465,4.175,1.65,0.05,0.05,1.0],[38.515,4.175,1.65,0.05,0.05,1.0],[39.465,5.575,1.65,0.05,0.05,1.0],[38.515,5.575,1.65,0.05,0.05,1.0],[38.99,4.875,2.175,1.0,1.45,0.05]]},{"name":"forklift_mast","color":"#3d3d3d","opacity":1,"boxes":[[39.39,5.95,1.35,0.1,0.1,2.5],[38.59,5.95,1.35,0.1,0.1,2.5],[39.29,6.625,0.125,0.1,1.15,0.05],[38.69,6.625,0.125,0.1,1.15,0.05]]}],"labels":[{"t":"SECTION 1  36.04 x 18.33 m  =  630.1 m\u00b2","p":[19.019999999999996,10.165,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 2  35.98 x 18.33 m  =  629.1 m\u00b2","p":[58.931,10.165,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 3  36.04 x 18.33 m  =  660.6 m\u00b2","p":[19.019999999999996,29.494999999999997,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 4  35.98 x 18.33 m  =  659.6 m\u00b2","p":[58.931,29.494999999999997,1.2],"c":"#0d47a1","w":1.5},{"t":"LOADING / UNLOADING 10 x 10","p":[38.989999999999995,6.0,2.5],"c":"#b85c00","w":1.2},{"t":"AISLE 1.00 m","p":[18,19.83,0.8],"c":"#8a6d00","w":1.0},{"t":"FORKLIFT AISLE 3.90 m","p":[38.989999999999995,30,0.8],"c":"#8a6d00","w":1.1},{"t":"ENTRY D3","p":[38.989999999999995,-1.0,6.0],"c":"#2e7d32","w":1.3},{"t":"D1","p":[7.75,-1.0,6.0],"c":"#2e7d32"},{"t":"D2","p":[23.590000000000003,-1.0,6.0],"c":"#2e7d32"},{"t":"D4","p":[54.989999999999995,-1.0,6.0],"c":"#2e7d32"},{"t":"D5","p":[70.672,-1.0,6.0],"c":"#2e7d32"}]}</script>
+<script type="application/json" id="scene-data">{"L":77.922,"W":39.66,"H":9.0,"groups":[{"name":"ground","color":"#7d8478","opacity":1,"boxes":[[38.961,19.83,-0.23,127.922,89.66,0.14]]},{"name":"slab","color":"#c9c8c2","opacity":1,"boxes":[[38.961,19.83,-0.08,78.322,40.06,0.16]]},{"name":"wall_base","color":"#9a9a94","opacity":1,"boxes":[[3.75,39.76,0.6,7.9,0.2,1.2],[15.95,39.76,0.6,13.9,0.2,1.2],[31.2,39.76,0.6,14.0,0.2,1.2],[46.85,39.76,0.6,14.7,0.2,1.2],[62.381,39.76,0.6,13.762,0.2,1.2],[74.342,39.76,0.6,7.56,0.2,1.2],[2.565,-0.1,0.6,5.53,0.2,1.2],[14.1625,-0.1,0.6,7.985,0.2,1.2],[20.3125,-0.1,0.6,1.715,0.2,1.2],[31.29,-0.1,0.6,10.56,0.2,1.2],[42.4354,-0.1,0.6,2.0507,0.2,1.2],[46.4878,-0.1,0.6,3.4542,0.2,1.2],[51.0424,-0.1,0.6,3.0551,0.2,1.2],[58.2397,-0.1,0.6,1.6593,0.2,1.2],[64.3107,-0.1,0.6,7.8827,0.2,1.2],[75.607,-0.1,0.6,5.03,0.2,1.2],[-0.1,19.83,0.6,0.2,39.66,1.2],[78.022,19.83,0.6,0.2,39.66,1.2]]},{"name":"wall_panel","color":"#e4e2da","opacity":1,"boxes":[[3.75,39.76,5.1,7.9,0.2,7.8],[15.95,39.76,5.1,13.9,0.2,7.8],[31.2,39.76,5.1,14.0,0.2,7.8],[46.85,39.76,5.1,14.7,0.2,7.8],[62.381,39.76,5.1,13.762,0.2,7.8],[74.342,39.76,5.1,7.56,0.2,7.8],[8.35,39.76,5.6,1.3,0.2,6.8],[23.55,39.76,5.6,1.3,0.2,6.8],[38.85,39.76,5.6,1.3,0.2,6.8],[54.85,39.76,5.6,1.3,0.2,6.8],[69.912,39.76,5.6,1.3,0.2,6.8],[2.565,-0.1,5.1,5.53,0.2,7.8],[14.1625,-0.1,5.1,7.985,0.2,7.8],[20.3125,-0.1,5.1,1.715,0.2,7.8],[31.29,-0.1,5.1,10.56,0.2,7.8],[42.4354,-0.1,5.1,2.0507,0.2,7.8],[46.4878,-0.1,5.1,3.4542,0.2,7.8],[51.0424,-0.1,5.1,3.0551,0.2,7.8],[58.2397,-0.1,5.1,1.6593,0.2,7.8],[64.3107,-0.1,5.1,7.8827,0.2,7.8],[75.607,-0.1,5.1,5.03,0.2,7.8],[7.75,-0.1,7.0,4.84,0.2,4.0],[18.805,-0.1,5.6,1.3,0.2,6.8],[23.59,-0.1,7.0,4.84,0.2,4.0],[38.99,-0.1,7.0,4.84,0.2,4.0],[44.1107,-0.1,5.6,1.3,0.2,6.8],[48.8649,-0.1,5.6,1.3,0.2,6.8],[54.99,-0.1,7.0,4.84,0.2,4.0],[59.7193,-0.1,5.6,1.3,0.2,6.8],[70.672,-0.1,7.0,4.84,0.2,4.0],[-0.1,19.83,5.1,0.2,39.66,7.8],[78.022,19.83,5.1,0.2,39.66,7.8]]},{"name":"column","color":"#d9d6cc","opacity":1,"boxes":[[15.635,4.8,4.5,0.3,0.3,9.0],[15.635,10.8,4.5,0.3,0.3,9.0],[15.635,16.8,4.5,0.3,0.3,9.0],[15.635,22.8,4.5,0.3,0.3,9.0],[15.635,28.8,4.5,0.3,0.3,9.0],[15.635,34.8,4.5,0.3,0.3,9.0],[31.475,4.8,4.5,0.3,0.3,9.0],[31.475,10.8,4.5,0.3,0.3,9.0],[31.475,16.8,4.5,0.3,0.3,9.0],[31.475,22.8,4.5,0.3,0.3,9.0],[31.475,28.8,4.5,0.3,0.3,9.0],[31.475,34.8,4.5,0.3,0.3,9.0],[47.102,4.8,4.5,0.3,0.3,9.0],[47.102,10.8,4.5,0.3,0.3,9.0],[47.102,16.8,4.5,0.3,0.3,9.0],[47.102,22.8,4.5,0.3,0.3,9.0],[47.102,28.8,4.5,0.3,0.3,9.0],[47.102,34.8,4.5,0.3,0.3,9.0],[63.012,4.8,4.5,0.3,0.3,9.0],[63.012,10.8,4.5,0.3,0.3,9.0],[63.012,16.8,4.5,0.3,0.3,9.0],[63.012,22.8,4.5,0.3,0.3,9.0],[63.012,28.8,4.5,0.3,0.3,9.0],[63.012,34.8,4.5,0.3,0.3,9.0],[0.15,0.15,4.5,0.3,0.3,9.0],[15.635,0.15,4.5,0.3,0.3,9.0],[31.475,0.15,4.5,0.3,0.3,9.0],[36.42,0.15,4.5,0.3,0.3,9.0],[41.56,0.15,4.5,0.3,0.3,9.0],[47.102,0.15,4.5,0.3,0.3,9.0],[63.012,0.15,4.5,0.3,0.3,9.0],[77.772,0.15,4.5,0.3,0.3,9.0],[0.15,39.51,4.5,0.3,0.3,9.0],[15.635,39.51,4.5,0.3,0.3,9.0],[31.475,39.51,4.5,0.3,0.3,9.0],[36.42,39.51,4.5,0.3,0.3,9.0],[41.56,39.51,4.5,0.3,0.3,9.0],[47.102,39.51,4.5,0.3,0.3,9.0],[63.012,39.51,4.5,0.3,0.3,9.0],[77.772,39.51,4.5,0.3,0.3,9.0],[0.15,9.915,4.5,0.3,0.3,9.0],[77.772,9.915,4.5,0.3,0.3,9.0],[0.15,20.05,4.5,0.3,0.3,9.0],[77.772,20.05,4.5,0.3,0.3,9.0],[0.15,29.745,4.5,0.3,0.3,9.0],[77.772,29.745,4.5,0.3,0.3,9.0]]},{"name":"roof_beam","color":"#b8bcc0","opacity":1,"boxes":[[15.635,19.83,8.65,0.24,39.66,0.5],[31.475,19.83,8.65,0.24,39.66,0.5],[47.102,19.83,8.65,0.24,39.66,0.5],[63.012,19.83,8.65,0.24,39.66,0.5],[0.15,19.83,8.65,0.24,39.66,0.5],[77.772,19.83,8.65,0.24,39.66,0.5],[38.961,4.8,8.65,77.922,0.16,0.2],[38.961,10.8,8.65,77.922,0.16,0.2],[38.961,16.8,8.65,77.922,0.16,0.2],[38.961,22.8,8.65,77.922,0.16,0.2],[38.961,28.8,8.65,77.922,0.16,0.2],[38.961,34.8,8.65,77.922,0.16,0.2]]},{"name":"main_door","color":"#2f5d8a","opacity":1,"boxes":[[7.75,-0.1,2.5,4.84,0.08,5.0],[23.59,-0.1,2.5,4.84,0.08,5.0],[38.99,-0.1,2.5,4.84,0.08,5.0],[54.99,-0.1,2.5,4.84,0.08,5.0],[70.672,-0.1,2.5,4.84,0.08,5.0]]},{"name":"door_frame","color":"#4a5560","opacity":1,"boxes":[[5.255,-0.05,2.575,0.15,0.3,5.15],[10.245,-0.05,2.575,0.15,0.3,5.15],[7.75,-0.05,5.075,5.14,0.3,0.15],[21.095,-0.05,2.575,0.15,0.3,5.15],[26.085,-0.05,2.575,0.15,0.3,5.15],[23.59,-0.05,5.075,5.14,0.3,0.15],[36.495,-0.05,2.575,0.15,0.3,5.15],[41.485,-0.05,2.575,0.15,0.3,5.15],[38.99,-0.05,5.075,5.14,0.3,0.15],[52.495,-0.05,2.575,0.15,0.3,5.15],[57.485,-0.05,2.575,0.15,0.3,5.15],[54.99,-0.05,5.075,5.14,0.3,0.15],[68.177,-0.05,2.575,0.15,0.3,5.15],[73.167,-0.05,2.575,0.15,0.3,5.15],[70.672,-0.05,5.075,5.14,0.3,0.15],[7.725,39.76,1.125,0.05,0.2,2.25],[8.975,39.76,1.125,0.05,0.2,2.25],[22.925,39.76,1.125,0.05,0.2,2.25],[24.175,39.76,1.125,0.05,0.2,2.25],[38.225,39.76,1.125,0.05,0.2,2.25],[39.475,39.76,1.125,0.05,0.2,2.25],[54.225,39.76,1.125,0.05,0.2,2.25],[55.475,39.76,1.125,0.05,0.2,2.25],[69.287,39.76,1.125,0.05,0.2,2.25],[70.537,39.76,1.125,0.05,0.2,2.25],[18.18,-0.1,1.125,0.05,0.2,2.25],[19.43,-0.1,1.125,0.05,0.2,2.25],[43.4857,-0.1,1.125,0.05,0.2,2.25],[44.7357,-0.1,1.125,0.05,0.2,2.25],[48.2399,-0.1,1.125,0.05,0.2,2.25],[49.4899,-0.1,1.125,0.05,0.2,2.25],[59.0943,-0.1,1.125,0.05,0.2,2.25],[60.3443,-0.1,1.125,0.05,0.2,2.25]]},{"name":"exit_door","color":"#8a9399","opacity":1,"boxes":[[8.045,39.76,1.1,0.59,0.08,2.2],[8.655,39.76,1.1,0.59,0.08,2.2],[23.245,39.76,1.1,0.59,0.08,2.2],[23.855,39.76,1.1,0.59,0.08,2.2],[38.545,39.76,1.1,0.59,0.08,2.2],[39.155,39.76,1.1,0.59,0.08,2.2],[54.545,39.76,1.1,0.59,0.08,2.2],[55.155,39.76,1.1,0.59,0.08,2.2],[69.607,39.76,1.1,0.59,0.08,2.2],[70.217,39.76,1.1,0.59,0.08,2.2],[18.5,-0.1,1.1,0.59,0.08,2.2],[19.11,-0.1,1.1,0.59,0.08,2.2],[43.8057,-0.1,1.1,0.59,0.08,2.2],[44.4157,-0.1,1.1,0.59,0.08,2.2],[48.5599,-0.1,1.1,0.59,0.08,2.2],[49.1699,-0.1,1.1,0.59,0.08,2.2],[59.4143,-0.1,1.1,0.59,0.08,2.2],[60.0243,-0.1,1.1,0.59,0.08,2.2]]},{"name":"exit_sign","color":"#00e676","opacity":1,"boxes":[[8.35,39.63,2.575,0.5,0.06,0.25],[23.55,39.63,2.575,0.5,0.06,0.25],[38.85,39.63,2.575,0.5,0.06,0.25],[54.85,39.63,2.575,0.5,0.06,0.25],[69.912,39.63,2.575,0.5,0.06,0.25],[18.805,0.03,2.575,0.5,0.06,0.25],[44.1107,0.03,2.575,0.5,0.06,0.25],[48.8649,0.03,2.575,0.5,0.06,0.25],[59.7193,0.03,2.575,0.5,0.06,0.25]]},{"name":"emerg_box","color":"#d32f2f","opacity":1,"boxes":[[9.65,39.535,1.25,0.7,0.25,0.9],[40.15,39.535,1.25,0.7,0.25,0.9],[71.212,39.535,1.25,0.7,0.25,0.9],[2.8782,0.125,1.25,0.7,0.25,0.9],[43.0059,0.125,1.25,0.7,0.25,0.9],[60.8252,0.125,1.25,0.7,0.25,0.9],[66.9076,0.125,1.25,0.7,0.25,0.9],[0.125,19.12,1.25,0.25,0.74,0.9],[77.797,19.59,1.25,0.25,0.54,0.9]]},{"name":"walkway","color":"#43a047","opacity":0.85,"boxes":[[38.961,0.5,0.003,77.922,1.0,0.006],[38.961,39.16,0.003,77.922,1.0,0.006],[0.5,19.83,0.003,1.0,37.66,0.006],[77.422,19.83,0.003,1.0,37.66,0.006]]},{"name":"loading","color":"#f4a259","opacity":0.85,"boxes":[[38.99,6.0,0.003,10.0,10.0,0.006]]},{"name":"aisle","color":"#ffd54f","opacity":0.85,"boxes":[[38.961,19.83,0.0027,75.922,1.0,0.0054],[38.99,24.83,0.0027,3.9,27.66,0.0054]]},{"name":"mark_yellow","color":"#ffc400","opacity":1,"boxes":[[38.961,19.33,0.0045,75.922,0.1,0.009],[38.961,20.33,0.0045,75.922,0.1,0.009],[37.04,15.165,0.0045,0.1,8.33,0.009],[40.94,15.165,0.0045,0.1,8.33,0.009],[37.04,29.495,0.0045,0.1,18.33,0.009],[40.94,29.495,0.0045,0.1,18.33,0.009],[38.99,11.0,0.0045,10.0,0.1,0.009],[33.99,6.0,0.0045,0.1,10.0,0.009],[43.99,6.0,0.0045,0.1,10.0,0.009],[38.961,1.0,0.0045,75.922,0.1,0.009],[38.961,38.66,0.0045,75.922,0.1,0.009],[1.0,19.83,0.0045,0.1,37.66,0.009],[76.922,19.83,0.0045,0.1,37.66,0.009]]},{"name":"sec1","color":"#90caf9","opacity":0.55,"boxes":[[17.495,10.165,0.0015,32.99,18.33,0.003],[35.515,15.165,0.0015,3.05,8.33,0.003]]},{"name":"sec2","color":"#a5d6a7","opacity":0.55,"boxes":[[60.456,10.165,0.0015,32.932,18.33,0.003],[42.465,15.165,0.0015,3.05,8.33,0.003]]},{"name":"sec3","color":"#ce93d8","opacity":0.55,"boxes":[[19.02,29.495,0.0015,36.04,18.33,0.003]]},{"name":"sec4","color":"#ffcc80","opacity":0.55,"boxes":[[58.931,29.495,0.0015,35.982,18.33,0.003]]},{"name":"forklift_body","color":"#f5a300","opacity":1,"boxes":[[38.99,4.95,0.7,1.1,1.9,0.9]]},{"name":"forklift_dark","color":"#2b2b2b","opacity":1,"boxes":[[38.99,3.875,0.75,1.1,0.25,1.0],[39.53,4.25,0.25,0.12,0.5,0.5],[38.45,4.25,0.25,0.12,0.5,0.5],[39.53,5.65,0.25,0.12,0.5,0.5],[38.45,5.65,0.25,0.12,0.5,0.5],[39.465,4.175,1.65,0.05,0.05,1.0],[38.515,4.175,1.65,0.05,0.05,1.0],[39.465,5.575,1.65,0.05,0.05,1.0],[38.515,5.575,1.65,0.05,0.05,1.0],[38.99,4.875,2.175,1.0,1.45,0.05]]},{"name":"forklift_mast","color":"#3d3d3d","opacity":1,"boxes":[[39.39,5.95,1.35,0.1,0.1,2.5],[38.59,5.95,1.35,0.1,0.1,2.5],[39.29,6.625,0.125,0.1,1.15,0.05],[38.69,6.625,0.125,0.1,1.15,0.05]]}],"labels":[{"t":"SECTION 1  36.04 x 18.33 m  =  630.1 m²","p":[19.019999999999996,10.165,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 2  35.98 x 18.33 m  =  629.1 m²","p":[58.931,10.165,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 3  36.04 x 18.33 m  =  660.6 m²","p":[19.019999999999996,29.494999999999997,1.2],"c":"#0d47a1","w":1.5},{"t":"SECTION 4  35.98 x 18.33 m  =  659.6 m²","p":[58.931,29.494999999999997,1.2],"c":"#0d47a1","w":1.5},{"t":"LOADING / UNLOADING 10 x 10","p":[38.989999999999995,6.0,2.5],"c":"#b85c00","w":1.2},{"t":"AISLE 1.00 m","p":[18,19.83,0.8],"c":"#8a6d00","w":1.0},{"t":"FORKLIFT AISLE 3.90 m","p":[38.989999999999995,30,0.8],"c":"#8a6d00","w":1.1},{"t":"ENTRY D3","p":[38.989999999999995,-1.0,6.0],"c":"#2e7d32","w":1.3},{"t":"D1","p":[7.75,-1.0,6.0],"c":"#2e7d32"},{"t":"D2","p":[23.590000000000003,-1.0,6.0],"c":"#2e7d32"},{"t":"D4","p":[54.989999999999995,-1.0,6.0],"c":"#2e7d32"},{"t":"D5","p":[70.672,-1.0,6.0],"c":"#2e7d32"}]}</script>
 <script>/* three.js r147, MIT License, https://threejs.org */
 /**
  * @license
@@ -1405,12 +1463,15 @@ const SMALL = t => ['loaded', 'pallet', 'box', 'person', 'table'].includes(t);
 const hOf = it => it.t === 'zone' ? 0.012 : it.H;
 
 /* ---------- state ---------- */
-let items = [], sel = null, unit = 'm', snap = 0.05, mode = '3d', addType = 'rack', planId = null;
+let items = [], sel = null, selIds = new Set(), multiMode = false, unit = 'm', snap = 0.05, mode = '3d', addType = 'rack', planId = null;
 const layers = {walls: true, stock: true, floor: true, grid: true, names: true, labels: true};
 const LAYER_NAMES = {walls: 'الجدران', stock: 'الرافعة الموجودة', floor: 'تخطيط الأرضية والممرات', grid: 'شبكة متر بمتر', names: 'أسماء العناصر', labels: 'لوحات الأقسام'};
 let uidN = Date.now() % 1e6;
 const uid = () => 'i' + (uidN++).toString(36);
 const byId = id => items.find(i => i.id === id);
+/* selIds holds every selected id; sel is the single selected id, or null when none or several are selected */
+function setSel(ids) { selIds = new Set(ids.filter(id => byId(id))); sel = selIds.size === 1 ? [...selIds][0] : null; }
+const selItems = () => items.filter(i => selIds.has(i.id));
 
 /* ---------- numbers & units ---------- */
 function num(s) {
@@ -1484,10 +1545,10 @@ let warns = new Map();
 function recheck() { warns = new Map(items.map(it => [it.id, check(it)])); items.forEach(it => setOutline(it.id)); }
 const isBad = id => { const w = warns.get(id); return !!w && (w.hit.length > 0 || w.out); };
 
-function clearance(it) {
+function clearance(it, excl = new Set([it.id])) {
   const A = box2(it), obs = [];
   for (const o of activeObs()) obs.push(o);
-  for (const b of items) if (b.id !== it.id && b.t !== 'zone') { const B = box2(b); if ((STORE(b.t) && inside(A, B)) || (STORE(it.t) && inside(B, A))) continue; obs.push(B); }
+  for (const b of items) if (!excl.has(b.id) && b.t !== 'zone') { const B = box2(b); if ((STORE(b.t) && inside(A, B)) || (STORE(it.t) && inside(B, A))) continue; obs.push(B); }
   const yo = o => o.y1 > A.y0 + 1e-3 && o.y0 < A.y1 - 1e-3 && ovz(A, o);
   const xo = o => o.x1 > A.x0 + 1e-3 && o.x0 < A.x1 - 1e-3 && ovz(A, o);
   const res = {
@@ -1525,6 +1586,12 @@ function riders(it) {
     }
   }
   return out;
+}
+function withRiders(list) { const m = new Map(list.map(i => [i.id, i])); for (const i of list) for (const r of riders(i)) m.set(r.id, r); return [...m.values()]; }
+function roots(list) { return list.filter(it => !list.some(o => o !== it && riders(o).includes(it))); }
+function groupBox(list = selItems()) {
+  const bs = list.map(box2);
+  return {x0: Math.min(...bs.map(b => b.x0)), x1: Math.max(...bs.map(b => b.x1)), y0: Math.min(...bs.map(b => b.y0)), y1: Math.max(...bs.map(b => b.y1)), z0: Math.min(...bs.map(b => b.z0)), z1: Math.max(...bs.map(b => b.z1))};
 }
 function shiftRiders(list, dx, dy) { for (const c of list) { c.x = r4(c.x + dx); c.y = r4(c.y + dy); place(c); } }
 function dropZ(it) {
@@ -1768,7 +1835,7 @@ function rebuild(o, it) {
   const nm = tag(it.n, {px: 15, fg: '#1b2024'}); nm.position.y = it.t === 'zone' ? 0.4 : h + 0.45; nm.visible = nameVis(it); o.g.add(nm); o.nm = nm;
   o.dims = null;
 }
-function nameVis(it) { return layers.names && (!SMALL(it.t) || it.id === sel); }
+function nameVis(it) { return layers.names && (!SMALL(it.t) || selIds.has(it.id)); }
 function showNames() { for (const it of items) { const o = objs.get(it.id); if (o && o.nm) o.nm.visible = nameVis(it); } }
 function place(it) { const o = objs.get(it.id); if (!o) return; o.g.position.copy(P(it.x, it.y, it.z)); o.g.rotation.y = it.r * Math.PI / 180; }
 function syncItem(it) {
@@ -1782,14 +1849,15 @@ function syncAll() {
   const ids = new Set(items.map(i => i.id));
   for (const [id, o] of objs) if (!ids.has(id)) { freeGroup(o.g); itemsRoot.remove(o.g); objs.delete(id); }
   items.forEach(syncItem);
-  if (sel && !ids.has(sel)) sel = null;
+  setSel([...selIds].filter(id => ids.has(id)));
   recheck(); buildDims(byId(sel)); buildClr(); updSelUI(); renderList(); shadowDirty();
 }
 function setOutline(id) {
   const o = objs.get(id); if (!o || !o.out) return;
   const bad = isBad(id);
-  o.out.visible = id === sel || bad;
-  o.out.material = LM(bad ? '#e53935' : '#ff5a1f', id === sel);
+  const on = selIds.has(id);
+  o.out.visible = on || bad;
+  o.out.material = LM(bad ? '#e53935' : '#ff5a1f', on);
 }
 
 /* dimension lines on the selected item (local frame, so they turn with it) */
@@ -1817,7 +1885,23 @@ const clrG = new THREE.Group(); scene.add(clrG);
 let lastClr = null;
 function buildClr() {
   for (const ch of [...clrG.children]) { freeGroup(ch); clrG.remove(ch); }
-  const it = byId(sel); lastClr = it ? clearance(it) : null; if (!lastClr) return;
+  let it = byId(sel), excl;
+  const many = selIds.size > 1;
+  if (many) {
+    const g = selItems(), B = groupBox(g);
+    it = {id: '__group', t: 'custom', n: '', x: (B.x0 + B.x1) / 2, y: (B.y0 + B.y1) / 2, L: B.x1 - B.x0, W: B.y1 - B.y0, H: Math.max(0.01, B.z1 - B.z0), z: B.z0, r: 0};
+    excl = new Set(withRiders(g).map(i => i.id));
+  }
+  lastClr = it ? clearance(it, excl) : null; if (!lastClr) return;
+  if (many) {
+    const B = lastClr.A, zz = 0.04, q = [[B.x0, B.y0], [B.x1, B.y0], [B.x1, B.y1], [B.x0, B.y1]], ov2 = [];
+    for (let i = 0; i < 4; i++) ov2.push(...P(...q[i], zz).toArray(), ...P(...q[(i + 1) % 4], zz).toArray());
+    const og = new THREE.BufferGeometry(); og.setAttribute('position', new THREE.Float32BufferAttribute(ov2, 3));
+    const ol = new THREE.LineSegments(og, new THREE.LineDashedMaterial({color: '#ff5a1f', dashSize: 0.35, gapSize: 0.2, depthTest: false, transparent: true}));
+    ol.computeLineDistances(); ol.renderOrder = 25; ol.layers.set(1); clrG.add(ol);
+    const t1 = tag(fu(B.x1 - B.x0), {fg: '#b33a00', border: '#ff5a1f', px: 18}); t1.position.copy(P((B.x0 + B.x1) / 2, B.y0 - 0.45, zz)); clrG.add(t1);
+    const t2 = tag(fu(B.y1 - B.y0), {fg: '#b33a00', border: '#ff5a1f', px: 18}); t2.position.copy(P(B.x1 + 0.45, (B.y0 + B.y1) / 2, zz)); clrG.add(t2);
+  }
   const {A, res} = lastClr, z = Math.min(A.z0 + 0.05, 0.05 + A.z0), v = [];
   const add = (x0, y0, x1, y1, d) => {
     if (d < 0.005 || d > 60) return;
@@ -1845,13 +1929,16 @@ function showTab(t) {
   if (t === 'list') renderList();
 }
 tabs.forEach(k => $('#t-' + k).addEventListener('click', () => showTab(k)));
-function select(id, sw = true) {
-  sel = id && byId(id) ? id : null;
+function applySel(sw) {
   items.forEach(it => setOutline(it.id)); showNames();
   buildDims(byId(sel)); buildClr(); updSelUI(); renderList();
-  if (sel && sw) showTab('sel');
+  const c = $('#selCnt'); c.hidden = selIds.size < 2; c.textContent = String(selIds.size);
+  if (selIds.size && sw) showTab('sel');
   dirty();
 }
+function select(id, sw = true) { setSel(id ? [id] : []); applySel(sw); }
+function toggleSel(id, sw = true) { const s = new Set(selIds); if (s.has(id)) s.delete(id); else s.add(id); setSel([...s]); applySel(sw); }
+function selectMany(ids, sw = true) { setSel(ids); applySel(sw); }
 
 function fieldsHTML(p) {
   const u = '<i class="u"></i>';
@@ -1949,7 +2036,7 @@ $('#aGo').addEventListener('click', () => {
   }
   items.push(...made);
   syncAll(); commit(); select(made[0].id, false); ensureVisible(made[0]);
-  $('#aN').value = ''; $('#aN').placeholder = `${d.n} ${count + 1}`;
+  $('#aN').value = ''; for (const k of ['X', 'Y', 'Z']) F('a', k).value = ''; $('#aN').placeholder = `${d.n} ${count + 1}`;
   toast(made.length > 1 ? `انضاف ${made.length} × ${d.n}` : `انضاف «${made[0].n}» · ${fu(v.L)} × ${fu(v.W)}${t === 'zone' ? '' : ' × ' + fu(v.H)}`);
 });
 
@@ -1974,10 +2061,19 @@ function applyEdit(src, final) {
   if (final) commit();
 }
 F('e', 'rot').addEventListener('click', rotate90);
-function rotate90() { const it = byId(sel); if (!it) return; for (const c of riders(it)) { const dx = c.x - it.x, dy = c.y - it.y; c.x = r4(it.x - dy); c.y = r4(it.y + dx); c.r = (c.r + 90) % 360; syncItem(c); } it.r = (it.r + 90) % 360; syncItem(it); recheck(); buildDims(it); buildClr(); updSelUI(); renderList(); commit(); shadowDirty(); }
+function rotate90() {
+  const g = selItems(); if (!g.length) return;
+  if (g.some(i => i.lk)) { toast('فيه عنصر مقفول ضمن المحدد. شيل القفل أول.'); return; }
+  const B = groupBox(g), gx = (B.x0 + B.x1) / 2, gy = (B.y0 + B.y1) / 2;
+  for (const c of withRiders(g)) { const dx = c.x - gx, dy = c.y - gy; c.x = r4(gx - dy); c.y = r4(gy + dx); c.r = (c.r + 90) % 360; syncItem(c); }
+  afterMove(); commit();
+}
+function afterMove() { recheck(); buildDims(byId(sel)); buildClr(); updSelUI(); renderList(); shadowDirty(); }
+function moveSel(dx, dy) { for (const c of withRiders(selItems())) { c.x = r4(c.x + dx); c.y = r4(c.y + dy); place(c); } }
 function updSelUI(skipFocused) {
-  const it = byId(sel);
-  $('#selEmpty').hidden = !!it; $('#selBody').hidden = !it;
+  const it = byId(sel), many = selIds.size > 1;
+  $('#selEmpty').hidden = !!it || many; $('#selBody').hidden = !it; $('#multiBody').hidden = !many;
+  if (many) { updMultiUI(skipFocused); return; }
   if (!it) return;
   const A = box2(it), vals = {L: fld(it.L), W: fld(it.W), H: fld(it.H), X: fld(A.x0), Y: fld(A.y0), Z: fld(it.z), r: String(Math.round(it.r * 100) / 100), lv: String(it.lv || ''), c: it.c};
   for (const k of EK) { const el = F('e', k); if (skipFocused && document.activeElement === el) continue; el.value = vals[k]; el.removeAttribute('aria-invalid'); }
@@ -1996,8 +2092,72 @@ function updSelUI(skipFocused) {
     dl.innerHTML = row('xm', 'جهة D1') + row('xp', 'جهة D5') + row('ym', 'جهة البوابات') + row('yp', 'جهة الخلف');
   } else dl.innerHTML = '';
 }
+function clrRows(r) { const row = (k, t) => `<dt>${t}</dt><dd>${fu(Math.max(0, r[k].d))} <small>حتى ${esc(r[k].n)}</small></dd>`; return row('xm', 'جهة D1') + row('xp', 'جهة D5') + row('ym', 'جهة البوابات') + row('yp', 'جهة الخلف'); }
+function updMultiUI(skipFocused) {
+  const g = selItems(), B = groupBox(g);
+  $('#mCount').textContent = `${g.length} عناصر محددة`;
+  $('#mSize').textContent = `المجموعة ${fu(B.x1 - B.x0)} × ${fu(B.y1 - B.y0)}`;
+  $('#mNames').innerHTML = g.slice(0, 12).map(i => `<li>${esc(i.n)}</li>`).join('') + (g.length > 12 ? `<li>و ${g.length - 12} غيرها</li>` : '');
+  if (!(skipFocused && document.activeElement === $('#mX'))) $('#mX').value = fld(B.x0);
+  if (!(skipFocused && document.activeElement === $('#mY'))) $('#mY').value = fld(B.y0);
+  const bad = g.filter(i => isBad(i.id)), onz = g.filter(i => { const w = warns.get(i.id); return w && w.zone.length; }), box = $('#mWarn');
+  const lines = [];
+  if (bad.length) lines.push(`<p class="b">متداخل أو خارج الحدود: ${bad.slice(0, 5).map(i => esc(i.n)).join('، ')}${bad.length > 5 ? '…' : ''}</p>`);
+  if (onz.length) lines.push(`<p class="z">واقف على ممر: ${onz.slice(0, 5).map(i => esc(i.n)).join('، ')}${onz.length > 5 ? '…' : ''}</p>`);
+  box.className = 'warn' + (lines.length ? '' : ' okk');
+  box.innerHTML = lines.length ? lines.join('') : '<p>كلها في أماكن سليمة.</p>';
+  $('#mClr').innerHTML = lastClr ? clrRows(lastClr.res) : '';
+  $('#mLk').textContent = g.every(i => i.lk) ? 'فك القفل' : 'قفل';
+}
+$('#mRot').addEventListener('click', rotate90);
+for (const k of ['mX', 'mY']) $('#' + k).addEventListener('change', () => {
+  const g = selItems(); if (g.length < 2) return;
+  if (g.some(i => i.lk)) { toast('فيه عنصر مقفول ضمن المحدد. شيل القفل أول.'); updMultiUI(); return; }
+  const B = groupBox(g), X = toM(num($('#mX').value)), Y = toM(num($('#mY').value));
+  moveSel(isNaN(X) ? 0 : X - B.x0, isNaN(Y) ? 0 : Y - B.y0); afterMove(); commit();
+});
+$('#mAlign').addEventListener('click', e => {
+  const b = e.target.closest('[data-al]'); if (!b) return;
+  const g = roots(selItems()); if (g.length < 2) return;
+  if (g.some(i => i.lk)) { toast('فيه عنصر مقفول ضمن المحدد. شيل القفل أول.'); return; }
+  const B = groupBox(g), k = b.dataset.al;
+  for (const it of g) {
+    const A = box2(it), dx = k === 'xm' ? B.x0 - A.x0 : k === 'xp' ? B.x1 - A.x1 : 0, dy = k === 'ym' ? B.y0 - A.y0 : k === 'yp' ? B.y1 - A.y1 : 0;
+    if (dx || dy) for (const c of [it, ...riders(it)]) { c.x = r4(c.x + dx); c.y = r4(c.y + dy); place(c); }
+  }
+  afterMove(); commit(); toast(`انحاذت على ${b.textContent}`);
+});
+document.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => {
+  const ax = b.dataset.ds, k0 = ax === 'x' ? 'x0' : 'y0', k1 = ax === 'x' ? 'x1' : 'y1';
+  const g = roots(selItems()); if (g.length < 2) return;
+  if (g.some(i => i.lk)) { toast('فيه عنصر مقفول ضمن المحدد. شيل القفل أول.'); return; }
+  const arr = g.map(it => ({it, b: box2(it)})).sort((p, q) => p.b[k0] - q.b[k0]);
+  const typed = toM(num($('#mGap').value)); let gap;
+  if (!isNaN(typed) && typed >= 0) gap = typed;
+  else {
+    if (arr.length < 3) { toast('للتوزيع بالتساوي حدد 3 عناصر أو أكثر، أو اكتب المسافة بينها.'); return; }
+    gap = (arr[arr.length - 1].b[k1] - arr[0].b[k0] - arr.reduce((s, a) => s + a.b[k1] - a.b[k0], 0)) / (arr.length - 1);
+  }
+  let pos = arr[0].b[k1];
+  for (const {it, b: bb} of arr.slice(1)) {
+    const d = pos + gap - bb[k0];
+    for (const c of [it, ...riders(it)]) { if (ax === 'x') c.x = r4(c.x + d); else c.y = r4(c.y + d); place(c); }
+    pos += gap + bb[k1] - bb[k0];
+  }
+  afterMove(); commit(); toast(`انوزعت ${arr.length} عناصر بمسافة ${fu(gap)} بينها`);
+}));
+$('#mDup').addEventListener('click', dup);
+$('#mDrop').addEventListener('click', () => {
+  const g = selItems().sort((a, b) => a.z - b.z); let n = 0;
+  for (const it of g) { const z = dropZ(it); if (z !== it.z) { it.z = z; place(it); n++; } }
+  if (!n) { toast('كلها واقفة على أقرب سطح تحتها.'); return; }
+  afterMove(); commit();
+});
+$('#mLk').addEventListener('click', () => { const g = selItems(), all = g.every(i => i.lk); g.forEach(i => { i.lk = !all; }); commit(); updMultiUI(); toast(all ? 'انفك القفل' : 'انقفلت، ما تتحرك بالسحب'); });
+$('#mDel').addEventListener('click', () => delIds([...selIds]));
 $('#eDup').addEventListener('click', dup);
 function dup() {
+  if (selIds.size > 1) { dupGroup(); return; }
   const it = byId(sel); if (!it) return;
   const c = {...it, id: uid(), n: `${it.n} (نسخة)`.slice(0, 60), lk: false};
   const pos = findFree({...c}, {x: it.x, y: it.y}) || {x: it.x + 0.5, y: it.y + 0.5};
@@ -2005,11 +2165,20 @@ function dup() {
   items.push(c); syncAll(); commit(); select(c.id); ensureVisible(c); toast(`انضافت نسخة من «${it.n}»`);
 }
 $('#eDrop').addEventListener('click', () => { const it = byId(sel); if (!it) return; const z = dropZ(it); if (z === it.z) { toast('العنصر واقف على أقرب سطح تحته.'); return; } it.z = z; place(it); recheck(); buildClr(); updSelUI(); commit(); shadowDirty(); });
-$('#eDel').addEventListener('click', () => del(sel));
-function del(id) {
-  const it = byId(id); if (!it) return;
-  items = items.filter(i => i.id !== id); sel = null; syncAll(); commit(); showTab('list');
-  toast(`انحذف «${it.n}»`, {t: 'تراجع', f: undo});
+function dupGroup() {
+  const g = selItems(); if (!g.length) return;
+  const B = groupBox(g), gx = (B.x0 + B.x1) / 2, gy = (B.y0 + B.y1) / 2;
+  const tmp = {t: 'custom', n: '', L: B.x1 - B.x0, W: B.y1 - B.y0, H: Math.max(0.01, B.z1 - B.z0), z: B.z0, r: 0, x: 0, y: 0};
+  const pos = findFree(tmp, {x: gx, y: gy}) || {x: gx + 1, y: gy + 1}, dx = pos.x - gx, dy = pos.y - gy;
+  const copies = g.map(it => ({...it, id: uid(), n: `${it.n} (نسخة)`.slice(0, 60), lk: false, x: r4(it.x + dx), y: r4(it.y + dy)}));
+  items.push(...copies); syncAll(); commit(); selectMany(copies.map(c => c.id)); ensureVisible(copies[0]);
+  toast(`انضافت نسخة من ${copies.length} عناصر`);
+}
+$('#eDel').addEventListener('click', () => delIds([sel]));
+function delIds(ids) {
+  const set = new Set(ids), gone = items.filter(i => set.has(i.id)); if (!gone.length) return;
+  items = items.filter(i => !set.has(i.id)); setSel([]); syncAll(); applySel(false); commit(); showTab('list');
+  toast(gone.length > 1 ? `انحذف ${gone.length} عناصر` : `انحذف «${gone[0].n}»`, {t: 'تراجع', f: undo});
 }
 
 /* list tab */
@@ -2030,10 +2199,15 @@ function renderList() {
   L2.innerHTML = items.map(it => {
     const w = warns.get(it.id), A = box2(it);
     const chip = w && (w.hit.length || w.out) ? '<span class="tagw b">متداخل</span>' : w && w.zone.length ? '<span class="tagw z">على ممر</span>' : '';
-    return `<li><button type="button" class="row" data-id="${esc(it.id)}" aria-current="${it.id === sel}"><span class="sw" style="background:${esc(it.c)}"></span><span><span class="nm">${esc(it.n)}</span><span class="dm">${fu(it.L)} × ${fu(it.W)}${it.t === 'zone' ? '' : ' × ' + fu(it.H)} · الركن X ${fld(A.x0)} ، Y ${fld(A.y0)}</span></span>${chip}</button></li>`;
+    return `<li><button type="button" class="row" data-id="${esc(it.id)}" aria-current="${selIds.has(it.id)}"><span class="sw" style="background:${esc(it.c)}"></span><span><span class="nm">${esc(it.n)}</span><span class="dm">${fu(it.L)} × ${fu(it.W)}${it.t === 'zone' ? '' : ' × ' + fu(it.H)} · الركن X ${fld(A.x0)} ، Y ${fld(A.y0)}</span></span>${chip}</button></li>`;
   }).join('');
 }
-$('#list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; select(b.dataset.id); focusItem(byId(b.dataset.id)); });
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  if (multiMode || e.shiftKey || e.ctrlKey || e.metaKey) { toggleSel(b.dataset.id, false); return; }
+  select(b.dataset.id); focusItem(byId(b.dataset.id));
+});
+$('#selAll').addEventListener('click', () => { if (items.length) selectMany(items.map(i => i.id)); });
 function twoStep(btn, label, fn) {
   btn.addEventListener('click', () => {
     if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = label; fn(); return; }
@@ -2041,7 +2215,7 @@ function twoStep(btn, label, fn) {
     btn.dataset.armed = String(setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 4000));
   });
 }
-twoStep($('#delAll'), 'حذف الكل', () => { const n = items.length; items = []; sel = null; syncAll(); commit(); toast(`انحذف ${n} عنصر`, {t: 'تراجع', f: undo}); });
+twoStep($('#delAll'), 'حذف الكل', () => { const n = items.length; items = []; setSel([]); syncAll(); applySel(false); commit(); toast(`انحذف ${n} عنصر`, {t: 'تراجع', f: undo}); });
 
 /* ---------- camera ---------- */
 const VIEWS = {
@@ -2109,20 +2283,34 @@ function onDown(e) {
   pointers++;
   down = {x: e.clientX, y: e.clientY, multi: pointers > 1, moved: false};
   if (pointers > 1 || meas.on || e.button > 0) return;
-  setRay(e); const hit = pickItem();
-  if (hit && hit.id === sel) {
-    const it = byId(sel);
-    if (it.lk) { toast('العنصر مقفول. شيل القفل من تبويب «المحدد» عشان تحركه.'); return; }
+  setRay(e); const hit = pickItem(), addKey = e.shiftKey || e.ctrlKey || e.metaKey;
+  if (hit && selIds.has(hit.id) && !addKey) {
+    const g = selItems();
+    if (g.some(i => i.lk)) { toast(g.length > 1 ? 'فيه عنصر مقفول ضمن المحدد. شيل القفل عشان تحركهم.' : 'العنصر مقفول. شيل القفل من تبويب «المحدد» عشان تحركه.'); return; }
     ctl.enabled = false;
-    const p = toPlan(hit.point);
-    drag = {id: sel, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -hit.point.y), ox: it.x - p.x, oy: it.y - p.y, moved: false, riders: riders(it)};
+    const it = byId(hit.id), p = toPlan(hit.point);
+    drag = {id: it.id, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -hit.point.y), ox: it.x - p.x, oy: it.y - p.y, moved: false, riders: withRiders(g).filter(c => c.id !== it.id)};
     canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+  } else if ((multiMode || addKey) && e.pointerType !== 'touch') {
+    ctl.enabled = false; marq = {x: e.clientX, y: e.clientY};
+    canvas.setPointerCapture(e.pointerId);
   }
+}
+let marq = null;
+function drawMarq(e) {
+  const r = view.getBoundingClientRect(), m = $('#marq');
+  const x0 = Math.min(marq.x, e.clientX) - r.left, y0 = Math.min(marq.y, e.clientY) - r.top;
+  Object.assign(m.style, {left: x0 + 'px', top: y0 + 'px', width: Math.abs(e.clientX - marq.x) + 'px', height: Math.abs(e.clientY - marq.y) + 'px'}); m.hidden = false;
+}
+function marqPick(e) {
+  const r = canvas.getBoundingClientRect(), x0 = Math.min(marq.x, e.clientX), x1 = Math.max(marq.x, e.clientX), y0 = Math.min(marq.y, e.clientY), y1 = Math.max(marq.y, e.clientY);
+  return items.filter(it => { const v = P(it.x, it.y, it.z + hOf(it) / 2).project(cam()); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height; return v.z < 1 && sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1; }).map(it => it.id);
 }
 let hoverRaf = 0, lastMove = null;
 function onMove(e) {
   if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
   if (drag) { dragTo(e); return; }
+  if (marq) { if (down && down.moved) drawMarq(e); return; }
   lastMove = e; if (!hoverRaf) hoverRaf = requestAnimationFrame(hover);
 }
 function hover() {
@@ -2131,7 +2319,7 @@ function hover() {
   const f = floorAt(0);
   if (f) { const p = toPlan(f); $('#xy').innerHTML = p.x >= 0 && p.x <= L && p.y >= 0 && p.y <= W ? `X <b>${fld(p.x)}</b> · Y <b>${fld(p.y)}</b> ${uName()}` : 'خارج المستودع'; }
   if (meas.on && meas.a) { const q = measPoint(); if (q) drawPreview(q); }
-  if (!down && !meas.on && e.pointerType === 'mouse') { const h = pickItem(); canvas.style.cursor = h ? (h.id === sel ? 'grab' : 'pointer') : ''; }
+  if (!down && !meas.on && e.pointerType === 'mouse') { const h = pickItem(); canvas.style.cursor = h ? (selIds.has(h.id) ? 'grab' : 'pointer') : multiMode ? 'crosshair' : ''; }
 }
 function dragTo(e) {
   setRay(e); const p3 = new THREE.Vector3(); if (!ray.ray.intersectPlane(drag.plane, p3)) return;
@@ -2141,17 +2329,25 @@ function dragTo(e) {
   x = r4(x); y = r4(y); if (x === it.x && y === it.y) return;
   shiftRiders(drag.riders, x - it.x, y - it.y);
   it.x = x; it.y = y; drag.moved = true; place(it); recheck(); buildClr(); updSelUI(); shadowDirty();
-  const A = box2(it); $('#xy').innerHTML = `X <b>${fld(A.x0)}</b> · Y <b>${fld(A.y0)}</b> ${uName()} (ركن العنصر)`;
+  const A = selIds.size > 1 ? groupBox() : box2(it); $('#xy').innerHTML = `X <b>${fld(A.x0)}</b> · Y <b>${fld(A.y0)}</b> ${uName()} (${selIds.size > 1 ? 'ركن المجموعة' : 'ركن العنصر'})`;
 }
 function onUp(e) {
   pointers = Math.max(0, pointers - 1);
   if (drag) { const moved = drag.moved; drag = null; ctl.enabled = true; canvas.style.cursor = ''; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} if (moved) { renderList(); commit(); } down = null; return; }
+  if (marq) {
+    const wasDrag = down && down.moved, picked = wasDrag ? marqPick(e) : null;
+    $('#marq').hidden = true; ctl.enabled = true; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    marq = null;
+    if (wasDrag) { down = null; if (picked.length) selectMany([...selIds, ...picked]); return; }
+  }
   if (!down) return;
   const click = !down.moved && !down.multi && e.type === 'pointerup' && pointers === 0;
   down = null; if (!click) return;
   setRay(e);
   if (meas.on) { const q = measPoint(); if (q) measClick(q); return; }
-  const hit = pickItem(); select(hit ? hit.id : null, !!hit);
+  const hit = pickItem();
+  if (hit && (multiMode || e.shiftKey || e.ctrlKey || e.metaKey)) toggleSel(hit.id);
+  else select(hit ? hit.id : null, !!hit);
 }
 
 /* measuring tool */
@@ -2188,7 +2384,13 @@ function updMeas() {
   }).join('');
 }
 function toggleMeasure(on = !meas.on) { meas.on = on; meas.a = null; clearGroup(prevG); if (!on) { meas.list = []; clearGroup(measG); } $('#mBtn').setAttribute('aria-pressed', String(on)); canvas.style.cursor = on ? 'crosshair' : ''; updMeas(); dirty(); }
-$('#mBtn').addEventListener('click', () => toggleMeasure());
+$('#mBtn').addEventListener('click', () => { toggleMeasure(); if (meas.on) setMulti(false); });
+function setMulti(on) {
+  multiMode = on; $('#msBtn').setAttribute('aria-pressed', String(on));
+  $('#hint').textContent = on ? 'تحديد متعدد: اضغط العناصر واحد واحد، أو اسحب مستطيل حولها بالماوس' : 'اسحب للتدوير · العجلة للتقريب · اضغط عنصر لتحديده ثم اسحبه · Shift للتحديد المتعدد';
+  if (on) { toggleMeasure(false); toast('اضغط على العناصر وتنضاف للتحديد. اضغط مرة ثانية على العنصر عشان تشيله.'); }
+}
+$('#msBtn').addEventListener('click', () => setMulti(!multiMode));
 $('#measEnd').addEventListener('click', () => toggleMeasure(false));
 $('#measClr').addEventListener('click', () => { meas.list = []; meas.a = null; clearGroup(measG); clearGroup(prevG); updMeas(); dirty(); });
 
@@ -2231,14 +2433,283 @@ async function saveFile(name, data) {
   const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type: 'application/json'}));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-$('#xJson').addEventListener('click', () => saveFile('warehouse-plan.json', JSON.stringify({app: 'warehouse-planner', v: 1, name: $('#pName').value.trim(), warehouse: {L, W}, items: clean()}, null, 1)));
-$('#xPng').addEventListener('click', () => { scaleTags(); renderer.render(scene, cam()); canvas.toBlob(b => { if (b) saveFile('warehouse-plan.png', b); }, 'image/png'); });
+/* ---------- credit: shown on the page and written into every export ---------- */
+const CREDIT = {ar: 'إعداد: عبدالعزيز الصحبي · الرقم الوظيفي 1200', org: 'مصنع تكنولوجيات الصحراء', en: 'Prepared by Abdulaziz Alsahbi | Employee No. 1200 | Desert Technologies Industries', file: 'Abdulaziz-Alsahbi-1200'};
+const fname = ext => `warehouse-plan-${CREDIT.file}.${ext}`;
+$('#xJson').addEventListener('click', () => saveFile(fname('json'), JSON.stringify({app: 'warehouse-planner', v: 1, author: CREDIT.en, author_ar: `${CREDIT.ar} · ${CREDIT.org}`, name: $('#pName').value.trim(), warehouse: {L, W}, items: clean()}, null, 1)));
+
+/* ---------- exports: AutoCAD (DXF R12), 2D plan (PNG / PDF), screenshot ---------- */
+const FONT = '"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+const ha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+const grp = n => (S.groups.find(g => g.name === n) || {boxes: []}).boxes;
+const bOf = b => ({x0: b[0] - b[3] / 2, x1: b[0] + b[3] / 2, y0: b[1] - b[4] / 2, y1: b[1] + b[4] / 2});
+const toBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+const readableDeg = r => { r = ((r % 360) + 360) % 360; return r > 90 && r <= 270 ? r - 180 : r; };
+const gDate = () => new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', {day: 'numeric', month: 'long', year: 'numeric'});
+function corners(it) { const a = it.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), l = it.L / 2, w = it.W / 2; return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([p, q]) => [it.x + p * c - q * s, it.y + p * s + q * c]); }
+function local(it, p, q) { const a = it.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [it.x + p * c - q * s, it.y + p * s + q * c]; }
+const forkBox = () => { const fb = ['forklift_body', 'forklift_dark', 'forklift_mast'].flatMap(grp).map(bOf); return fb.length ? {x0: Math.min(...fb.map(b => b.x0)), x1: Math.max(...fb.map(b => b.x1)), y0: Math.min(...fb.map(b => b.y0)), y1: Math.max(...fb.map(b => b.y1))} : null; };
+const DXF_CODE = {rack: 'RACK', shelf: 'SHELF', loaded: 'PALLET-LOADED', pallet: 'PALLET', box: 'BOX', table: 'TABLE', c20: 'CONTAINER-20FT', c40: 'CONTAINER-40FT', cabin: 'CABIN', tank: 'TANK', wall: 'PARTITION', zone: 'ZONE', forklift: 'FORKLIFT', person: 'PERSON', custom: 'OBJECT'};
+const DXF_ACI = {rack: 5, shelf: 8, loaded: 4, pallet: 32, box: 34, table: 9, c20: 1, c40: 150, cabin: 252, tank: 254, wall: 251, zone: 3, forklift: 40, person: 250, custom: 6};
+
+function buildDxf(mm) {
+  const k = mm ? 1000 : 1, o = [];
+  const g = (c, v) => { o.push(String(c), String(v)); };
+  const f = v => String(Math.round(v * k * 1e4) / 1e4);
+  const t = str => Array.from(String(str).replace(/[\r\n]+/g, ' ')).map(ch => { const cp = ch.codePointAt(0); return cp >= 32 && cp < 127 ? ch : cp > 0xffff ? '?' : '\\U+' + cp.toString(16).toUpperCase().padStart(4, '0'); }).join('');
+  const ds = v => mm ? String(Math.round(v * 1000)) : v.toFixed(2);
+  const line = (ly, a, b, c2, d) => { g(0, 'LINE'); g(8, ly); g(10, f(a)); g(20, f(b)); g(30, 0); g(11, f(c2)); g(21, f(d)); g(31, 0); };
+  const poly = (ly, pts, lt) => { g(0, 'POLYLINE'); g(8, ly); if (lt) g(6, lt); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, 1); for (const [px, py] of pts) { g(0, 'VERTEX'); g(8, ly); g(10, f(px)); g(20, f(py)); g(30, 0); } g(0, 'SEQEND'); g(8, ly); };
+  const rectB = (ly, b) => poly(ly, [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]);
+  const text = (ly, px, py, h, str, rot = 0, left = false) => {
+    g(0, 'TEXT'); g(8, ly); g(10, f(px)); g(20, f(py)); g(30, 0); g(40, f(h)); g(1, t(str)); if (rot) g(50, rot);
+    if (!left) { g(72, 1); g(11, f(px)); g(21, f(py)); g(31, 0); g(73, 2); }
+  };
+  const LAY = [['0', 7], ['WH-WALL', 7], ['WH-COLUMN', 7], ['WH-DOOR', 5], ['WH-EXIT', 3], ['WH-SAFETY', 1], ['WH-AISLE', 2], ['WH-MARKING', 2], ['WH-SECTION', 8], ['WH-DIM', 1], ['WH-FORKLIFT', 30], ['ITEM-TEXT', 7], ['TITLE-BLOCK', 7, 4],
+    ...Object.keys(DXF_CODE).map(ty => ['ITEM-' + DXF_CODE[ty], DXF_ACI[ty]])];
+  for (const c of ['Warehouse plan exported from the 3D warehouse planner', CREDIT.en, `Units: ${mm ? 'millimetres' : 'metres'}. Origin 0,0 = inside corner at the D1 end and the doors wall.`]) g(999, c);
+  g(0, 'SECTION'); g(2, 'HEADER');
+  g(9, '$ACADVER'); g(1, 'AC1009');
+  g(9, '$INSBASE'); g(10, 0); g(20, 0); g(30, 0);
+  g(9, '$EXTMIN'); g(10, f(-8)); g(20, f(-16)); g(30, 0);
+  g(9, '$EXTMAX'); g(10, f(L + 8)); g(20, f(W + 4)); g(30, 0);
+  g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'TABLES');
+  g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 2);
+  g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, 'Solid line'); g(72, 65); g(73, 0); g(40, 0);
+  const dl = 0.25 * k; g(0, 'LTYPE'); g(2, 'DASHED'); g(70, 0); g(3, '__ __ __'); g(72, 65); g(73, 2); g(40, dl * 1.5); g(49, dl); g(49, -dl / 2);
+  g(0, 'ENDTAB');
+  g(0, 'TABLE'); g(2, 'LAYER'); g(70, LAY.length);
+  for (const [n, c, fl] of LAY) { g(0, 'LAYER'); g(2, n); g(70, fl || 0); g(62, c); g(6, 'CONTINUOUS'); }
+  g(0, 'ENDTAB');
+  g(0, 'TABLE'); g(2, 'STYLE'); g(70, 1); g(0, 'STYLE'); g(2, 'STANDARD'); g(70, 0); g(40, 0); g(41, 1); g(50, 0); g(71, 0); g(42, 0.25 * k); g(3, 'arial.ttf'); g(4, ''); g(0, 'ENDTAB');
+  g(0, 'ENDSEC');
+  /* title block: a block on a locked layer, so it can't be picked or erased by accident */
+  const TW = 52, TH = 8.4, name = $('#pName').value.trim();
+  g(0, 'SECTION'); g(2, 'BLOCKS');
+  g(0, 'BLOCK'); g(8, 'TITLE-BLOCK'); g(2, 'TITLE_BLOCK'); g(70, 0); g(10, 0); g(20, 0); g(30, 0); g(3, 'TITLE_BLOCK');
+  rectB('TITLE-BLOCK', {x0: 0, y0: 0, x1: TW, y1: TH}); line('TITLE-BLOCK', 0, 3.4, TW, 3.4);
+  text('TITLE-BLOCK', 1, 7.1, 0.8, `WAREHOUSE LAYOUT  ${L.toFixed(2)} x ${W.toFixed(2)} m  (${Math.round(L * W)} m2)`, 0, true);
+  text('TITLE-BLOCK', 1, 5.9, 0.75, 'مخطط المستودع' + (name ? ' - ' + name : ''), 0, true);
+  text('TITLE-BLOCK', 1, 4.3, 0.7, `Date ${new Date().toISOString().slice(0, 10)} | Units: ${mm ? 'mm' : 'm'} | Items: ${items.length}`, 0, true);
+  text('TITLE-BLOCK', 1, 2.2, 0.75, CREDIT.en, 0, true);
+  text('TITLE-BLOCK', 1, 0.9, 0.75, `${CREDIT.ar} · ${CREDIT.org}`, 0, true);
+  g(0, 'ENDBLK'); g(8, 'TITLE-BLOCK');
+  g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'ENTITIES');
+  grp('wall_base').forEach(b => rectB('WH-WALL', bOf(b)));
+  grp('column').forEach(b => rectB('WH-COLUMN', bOf(b)));
+  grp('main_door').forEach(b => rectB('WH-DOOR', bOf(b)));
+  grp('exit_door').forEach(b => rectB('WH-EXIT', bOf(b)));
+  grp('emerg_box').forEach(b => rectB('WH-SAFETY', bOf(b)));
+  for (const n of ['walkway', 'aisle', 'loading']) grp(n).forEach(b => rectB('WH-AISLE', bOf(b)));
+  grp('mark_yellow').forEach(b => rectB('WH-MARKING', bOf(b)));
+  for (const sc of SECS) sc.rects.forEach(r => rectB('WH-SECTION', r));
+  for (const l of S.labels) {
+    if (/^SECTION/.test(l.t)) text('WH-SECTION', l.p[0], l.p[1], 0.6, l.t);
+    else if (/^(D\d|ENTRY)/.test(l.t)) text('WH-DOOR', l.p[0], -1.2, 0.6, l.t);
+    else text('WH-AISLE', l.p[0], l.p[1], 0.45, l.t);
+  }
+  const fk = layers.stock && forkBox(); if (fk) { rectB('WH-FORKLIFT', fk); text('WH-FORKLIFT', (fk.x0 + fk.x1) / 2, fk.y0 - 0.5, 0.3, 'FORKLIFT'); }
+  line('WH-DIM', 0, -3, L, -3); line('WH-DIM', 0, -0.4, 0, -3.6); line('WH-DIM', L, -0.4, L, -3.6);
+  line('WH-DIM', -0.25, -3.25, 0.25, -2.75); line('WH-DIM', L - 0.25, -3.25, L + 0.25, -2.75);
+  text('WH-DIM', L / 2, -2.5, 0.6, mm ? ds(L) : `${L.toFixed(2)} m`);
+  line('WH-DIM', -3, 0, -3, W); line('WH-DIM', -0.4, 0, -3.6, 0); line('WH-DIM', -0.4, W, -3.6, W);
+  line('WH-DIM', -3.25, -0.25, -2.75, 0.25); line('WH-DIM', -3.25, W - 0.25, -2.75, W + 0.25);
+  text('WH-DIM', -2.5, W / 2, 0.6, mm ? ds(W) : `${W.toFixed(2)} m`, 90);
+  items.forEach((it, i) => {
+    const ly = 'ITEM-' + DXF_CODE[it.t], lt = it.z > 0.05 && it.t !== 'zone' ? 'DASHED' : null;
+    if (it.t === 'tank') { const pts = []; for (let a = 0; a < 48; a++) { const q = a / 48 * Math.PI * 2; pts.push(local(it, Math.cos(q) * it.L / 2, Math.sin(q) * it.W / 2)); } poly(ly, pts, lt); }
+    else poly(ly, corners(it), lt);
+    if (it.t === 'rack') { const bays = Math.max(1, Math.round(it.L / 2.7)); for (let b = 1; b < bays; b++) { const u0 = -it.L / 2 + b * it.L / bays; line(ly, ...local(it, u0, -it.W / 2), ...local(it, u0, it.W / 2)); } }
+    const h = Math.min(0.4, Math.max(0.1, Math.min(it.L, it.W) * 0.16)), deg = readableDeg(it.r), a = deg * Math.PI / 180, nx = -Math.sin(a) * h * 0.75, ny = Math.cos(a) * h * 0.75;
+    const dims = `${ds(it.L)}x${ds(it.W)}${it.t === 'zone' ? '' : 'x' + ds(it.H)}${it.z > 0.005 ? ' Z' + ds(it.z) : ''}`;
+    text('ITEM-TEXT', it.x + nx, it.y + ny, h, `#${i + 1} ${DXF_CODE[it.t]} ${dims}`, deg);
+    text('ITEM-TEXT', it.x - nx, it.y - ny, h, it.n, deg);
+  });
+  g(0, 'INSERT'); g(8, 'TITLE-BLOCK'); g(2, 'TITLE_BLOCK'); g(10, f(L - TW)); g(20, f(-6 - TH)); g(30, 0);
+  g(0, 'ENDSEC'); g(0, 'EOF');
+  return o.join('\r\n') + '\r\n';
+}
+
+/* one-file ZIP (stored): the claude.ai download list has no .dxf, so the DXF travels zipped there */
+const CRC = Array.from({length: 256}, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip1(name, data) {
+  const nb = new TextEncoder().encode(name), crc = crc32(data), n = data.length, d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const lh = new DataView(new ArrayBuffer(30)), cd = new DataView(new ArrayBuffer(46)), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, date, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, nb.length, 2], [28, 0, 2]].forEach(([o2, v, z]) => z === 4 ? lh.setUint32(o2, v, true) : lh.setUint16(o2, v, true));
+  [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, date, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, 0, 4]].forEach(([o2, v, z]) => z === 4 ? cd.setUint32(o2, v, true) : cd.setUint16(o2, v, true));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, 1, 2], [10, 1, 2], [12, 46 + nb.length, 4], [16, 30 + nb.length + n, 4], [20, 0, 2]].forEach(([o2, v, z]) => z === 4 ? end.setUint32(o2, v, true) : end.setUint16(o2, v, true));
+  return new Blob([lh, nb, data, cd, nb, end], {type: 'application/zip'});
+}
+
+/* the 2D drawing: plan, dimensions, item schedule and title block with the credit */
+function draw2D(cw, ch) {
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const x = cv.getContext('2d'), u = cw / 1400, F = (w, px) => `${w} ${px * u}px ${FONT}`;
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch);
+  const m = 22 * u, sideW = 330 * u, sx0 = cw - m - sideW;
+  const da = {x0: m + 64 * u, x1: sx0 - 24 * u, y0: m + 26 * u, y1: ch - m - 30 * u};
+  const s = Math.min((da.x1 - da.x0) / (L + 0.6), (da.y1 - da.y0 - 50 * u) / (W + 1.6));
+  const total = (W + 1.05) * s + 46 * u, top = da.y0 + Math.max(0, (da.y1 - da.y0 - total) / 2);
+  const ox = da.x0 + ((da.x1 - da.x0) - L * s) / 2, oy = top + (W + 0.6) * s;
+  const X = v => ox + v * s, Y = v => oy - v * s;
+  const box = (b, fill, stroke, lw = 1) => { x.beginPath(); x.rect(X(b.x0), Y(b.y1), (b.x1 - b.x0) * s, (b.y1 - b.y0) * s); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.lineWidth = lw * u; x.strokeStyle = stroke; x.stroke(); } };
+  const txt = (str, px, py, {font = F(500, 10), color = '#37474f', align = 'center', base = 'middle', halo = true} = {}) => {
+    x.font = font; x.textAlign = align; x.textBaseline = base; x.direction = /[؀-ۿ]/.test(str) ? 'rtl' : 'ltr';
+    if (halo) { x.lineWidth = 3 * u; x.strokeStyle = 'rgba(255,255,255,.92)'; x.lineJoin = 'round'; x.strokeText(str, px, py); }
+    x.fillStyle = color; x.fillText(str, px, py);
+  };
+  const fit = (str, w) => { if (x.measureText(str).width <= w) return str; while (str.length > 1 && x.measureText(str + '…').width > w) str = str.slice(0, -1); return str + '…'; };
+  const seg = (a, b, c2, d) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c2, d); x.stroke(); };
+  for (const sc of SECS) for (const r of sc.rects) box(r, ha(sc.color, 0.16));
+  x.lineWidth = Math.max(1, 0.5 * u);
+  for (let q = 1; q < L; q++) { x.strokeStyle = q % 5 ? '#edf0f2' : '#d3d8dc'; seg(X(q), Y(0), X(q), Y(W)); }
+  for (let q = 1; q < W; q++) { x.strokeStyle = q % 5 ? '#edf0f2' : '#d3d8dc'; seg(X(0), Y(q), X(L), Y(q)); }
+  grp('walkway').forEach(b => box(bOf(b), ha('#43a047', 0.18)));
+  grp('aisle').forEach(b => box(bOf(b), ha('#ffd54f', 0.45)));
+  grp('loading').forEach(b => box(bOf(b), ha('#f4a259', 0.3)));
+  grp('mark_yellow').forEach(b => box(bOf(b), '#f2b600'));
+  grp('wall_base').forEach(b => box(bOf(b), '#2b3035'));
+  grp('main_door').forEach(b => { const q = bOf(b); box({x0: q.x0, x1: q.x1, y0: -0.2, y1: 0}, '#2f5d8a'); });
+  grp('exit_door').forEach(b => { const q = bOf(b); box({x0: q.x0, x1: q.x1, y0: W, y1: W + 0.2}, '#2e7d32'); });
+  grp('emerg_box').forEach(b => box(bOf(b), '#d32f2f'));
+  grp('column').forEach(b => box(bOf(b), '#1b2024'));
+  const fk = layers.stock && forkBox(); if (fk) box(fk, '#f5a300', '#7a5200');
+  for (const sc of SECS) {
+    if (!sc.rects.length) continue;
+    const bx0 = Math.min(...sc.rects.map(r => r.x0)), by1 = Math.max(...sc.rects.map(r => r.y1));
+    txt(`القسم ${sc.k} · ${nf.format(sc.area)} م²`, X(bx0) + 6 * u, Y(by1) + 6 * u, {font: F(600, 11), color: '#546e7a', align: 'left', base: 'top'});
+  }
+  const ai = grp('aisle');
+  if (ai[1]) { x.save(); x.translate(X(ai[1][0]), Y(ai[1][1] + 6)); x.rotate(-Math.PI / 2); txt('ممر الرافعة 3.90 م', 0, 0, {font: F(500, 10), color: '#7a5d00'}); x.restore(); }
+  if (ai[0]) txt('الممر 1.00 م', X(8), Y(ai[0][1]), {font: F(500, 9), color: '#7a5d00'});
+  const ld = grp('loading')[0]; if (ld) txt('منطقة التحميل D3 · 10 × 10 م', X(ld[0]), Y(ld[1] + 3.5), {font: F(500, 10), color: '#8a4b00'});
+  for (const l of S.labels) if (/^(D\d|ENTRY)/.test(l.t)) txt(l.t.replace('ENTRY ', ''), X(l.p[0]), Y(-0.45), {font: F(700, 11), color: '#2e7d32', base: 'top'});
+  /* items: zones first, then from the floor up */
+  const order = items.map((it, i) => ({it, i})).sort((a, b) => (a.it.t === 'zone') !== (b.it.t === 'zone') ? (a.it.t === 'zone' ? -1 : 1) : a.it.z - b.it.z);
+  for (const {it} of order) {
+    const up = it.z > 0.05 && it.t !== 'zone', bad = isBad(it.id);
+    x.beginPath();
+    if (it.t === 'tank') x.ellipse(X(it.x), Y(it.y), it.L / 2 * s, it.W / 2 * s, -it.r * Math.PI / 180, 0, Math.PI * 2);
+    else { corners(it).forEach(([a, b], k) => k ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.closePath(); }
+    x.fillStyle = ha(it.c, it.t === 'zone' ? 0.22 : up ? 0.28 : 0.7); x.fill();
+    x.setLineDash(up ? [5 * u, 3 * u] : []); x.lineWidth = (bad ? 2.2 : 1.2) * u; x.strokeStyle = bad ? '#d32f2f' : shade(it.c, -0.35); x.stroke(); x.setLineDash([]);
+    if (it.t === 'rack') { const bays = Math.max(1, Math.round(it.L / 2.7)); x.lineWidth = 0.8 * u; for (let b = 1; b < bays; b++) { const u0 = -it.L / 2 + b * it.L / bays, [a1, b1] = local(it, u0, -it.W / 2), [a2, b2] = local(it, u0, it.W / 2); seg(X(a1), Y(b1), X(a2), Y(b2)); } }
+  }
+  for (const {it, i} of order) {
+    const deg = readableDeg(it.r), lp = it.L * s, wp = it.W * s, n = String(i + 1), fs = Math.min(12, Math.max(7.5, wp / u * 0.3));
+    const nm = `${n}. ${it.n}`, dims = `${fu(it.L)} × ${fu(it.W)}${it.t === 'zone' ? '' : ' × ' + fu(it.H)}`;
+    x.save(); x.translate(X(it.x), Y(it.y)); x.rotate(-deg * Math.PI / 180);
+    x.font = F(600, fs); const w1 = x.measureText(nm).width; x.font = F(400, fs * 0.9); const w2 = x.measureText(dims).width;
+    if (w1 < lp - 6 * u && w2 < lp - 6 * u && fs * 2.4 * u < wp) { txt(nm, 0, -fs * 0.62 * u, {font: F(600, fs), color: '#1b2024'}); txt(dims, 0, fs * 0.62 * u, {font: F(400, fs * 0.9), color: '#37474f'}); }
+    else if (w1 < lp - 4 * u && fs * 1.25 * u < wp) txt(nm, 0, 0, {font: F(600, fs), color: '#1b2024'});
+    else { x.rotate(deg * Math.PI / 180); x.beginPath(); x.arc(0, 0, 7 * u, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 1 * u; x.strokeStyle = isBad(it.id) ? '#d32f2f' : '#1b2024'; x.stroke(); txt(n, 0, 0.5 * u, {font: F(700, 8), color: '#1b2024', halo: false}); }
+    x.restore();
+  }
+  /* overall dimensions with 5 m ticks */
+  x.strokeStyle = '#37474f'; x.lineWidth = 1 * u;
+  const yb = Y(0) + 0.45 * s + 26 * u, xl = X(0) - 34 * u;
+  x.setLineDash([3 * u, 3 * u]); seg(X(0), Y(0) + 3 * u, X(0), yb + 6 * u); seg(X(L), Y(0) + 3 * u, X(L), yb + 6 * u); seg(X(0) - 3 * u, Y(0), xl - 6 * u, Y(0)); seg(X(0) - 3 * u, Y(W), xl - 6 * u, Y(W)); x.setLineDash([]);
+  seg(X(0), yb, X(L), yb); seg(xl, Y(0), xl, Y(W));
+  for (const [a, b] of [[X(0), yb], [X(L), yb], [xl, Y(0)], [xl, Y(W)]]) seg(a - 5 * u, b + 5 * u, a + 5 * u, b - 5 * u);
+  for (let q = 5; q < L; q += 5) { seg(X(q), yb - 3 * u, X(q), yb + 3 * u); txt(String(q), X(q), yb + 5 * u, {font: F(400, 8.5), color: '#78909c', base: 'top', halo: false}); }
+  for (let q = 5; q < W; q += 5) { seg(xl - 3 * u, Y(q), xl + 3 * u, Y(q)); txt(String(q), xl - 6 * u, Y(q), {font: F(400, 8.5), color: '#78909c', align: 'right', halo: false}); }
+  txt(`${L.toFixed(2)} م`, X(L / 2), yb - 2 * u, {font: F(700, 12), color: '#1b2024', base: 'bottom'});
+  x.save(); x.translate(xl - 4 * u, Y(W / 2)); x.rotate(-Math.PI / 2); txt(`${W.toFixed(2)} م`, 0, 0, {font: F(700, 12), color: '#1b2024', base: 'bottom'}); x.restore();
+  x.fillStyle = '#d32f2f'; x.beginPath(); x.arc(X(0), Y(0), 3 * u, 0, Math.PI * 2); x.fill();
+  txt('0,0', X(0) - 6 * u, Y(0) + 6 * u, {font: F(600, 9), color: '#d32f2f', align: 'right', base: 'top'});
+  /* title block */
+  x.fillStyle = '#f5f6f7'; x.fillRect(sx0, m, sideW, ch - 2 * m);
+  x.strokeStyle = '#1b2024'; x.lineWidth = 2 * u; x.strokeRect(m, m, cw - 2 * m, ch - 2 * m); seg(sx0, m, sx0, ch - m);
+  const R = cw - m - 16 * u, Lf = sx0 + 16 * u, tw = R - Lf, side = (str, yy, font, color = '#1b2024') => txt(str, R, yy, {font, color, align: 'right', base: 'alphabetic', halo: false});
+  let y = m + 36 * u;
+  side('مخطط المستودع', y, F(700, 24)); y += 24 * u;
+  const pname = $('#pName').value.trim(); if (pname) { x.font = F(600, 13); side(fit(pname, tw), y, F(600, 13)); y += 19 * u; }
+  const solid = items.filter(i => i.t !== 'zone'), floorA = solid.filter(i => i.z < 0.05).reduce((a, i) => a + i.L * i.W, 0);
+  side(`${L.toFixed(2)} × ${W.toFixed(2)} م · ${Math.round(L * W).toLocaleString('en-US')} م²`, y, F(400, 11.5), '#455a64'); y += 17 * u;
+  side(`${items.length} عنصر · الأرضية المشغولة ${nf.format(floorA)} م²`, y, F(400, 11.5), '#455a64'); y += 17 * u;
+  side(gDate(), y, F(400, 11.5), '#455a64'); y += 12 * u;
+  x.fillStyle = '#1b2024'; x.fillRect(Lf - 6 * u, y, tw + 12 * u, 50 * u);
+  side(CREDIT.ar, y + 20 * u, F(600, 12.5), '#ffc400'); side(CREDIT.org, y + 39 * u, F(500, 11.5), '#ffffff'); y += 72 * u;
+  side('جدول العناصر', y, F(700, 13)); y += 18 * u;
+  const cN = R, cName = R - 22 * u, cSize = R - 140 * u, cX = R - 222 * u, cY = R - 262 * u, rowH = 14.5 * u, foot = ch - m - 96 * u;
+  const head = [[cN, '#'], [cName, 'الاسم'], [cSize, `المقاس (${uName()})`], [cX, 'X'], [cY, 'Y']];
+  for (const [cx2, hdr] of head) txt(hdr, cx2, y, {font: F(600, 9.5), color: '#607d8b', align: 'right', base: 'alphabetic', halo: false});
+  y += 5 * u; x.strokeStyle = '#b0bec5'; x.lineWidth = 1 * u; seg(Lf, y, R, y); y += 12 * u;
+  const rows = Math.max(0, Math.floor((foot - y) / rowH)), more = items.length > rows ? items.length - rows + 1 : 0;
+  if (!items.length) side('ما فيه عناصر مضافة', y, F(400, 10), '#78909c');
+  items.slice(0, more ? rows - 1 : rows).forEach((it, i) => {
+    const A = box2(it), bad = isBad(it.id);
+    txt(String(i + 1), cN, y, {font: F(700, 9.5), color: bad ? '#d32f2f' : '#1b2024', align: 'right', base: 'alphabetic', halo: false});
+    x.fillStyle = it.c; x.fillRect(cName - 8 * u, y - 8 * u, 6 * u, 8 * u);
+    x.font = F(500, 9.5); txt(fit(it.n, 100 * u), cName - 12 * u, y, {font: F(500, 9.5), color: '#1b2024', align: 'right', base: 'alphabetic', halo: false});
+    txt(`${fld(it.L)}×${fld(it.W)}${it.t === 'zone' ? '' : '×' + fld(it.H)}`, cSize, y, {font: F(400, 9.5), color: '#37474f', align: 'right', base: 'alphabetic', halo: false});
+    for (const [cc, v] of [[cX, A.x0], [cY, A.y0]]) txt(fld(v), cc, y, {font: F(400, 9.5), color: '#37474f', align: 'right', base: 'alphabetic', halo: false});
+    y += rowH;
+  });
+  if (more) side(`+ ${more} عنصر آخر، القائمة كاملة في ملف AutoCAD`, y, F(400, 9.5), '#607d8b');
+  y = foot + 18 * u;
+  side('مقياس الرسم', y, F(600, 10.5));
+  x.lineWidth = 1 * u; x.strokeStyle = '#1b2024';
+  for (let q = 0; q < 4; q++) { x.fillStyle = q % 2 ? '#ffffff' : '#1b2024'; x.fillRect(Lf + q * 2.5 * s, y - 9 * u, 2.5 * s, 5 * u); }
+  x.strokeRect(Lf, y - 9 * u, 10 * s, 5 * u);
+  for (const q of [0, 5, 10]) txt(q === 10 ? '10 م' : String(q), Lf + q * s, y + 3 * u, {font: F(400, 8.5), color: '#37474f', base: 'top', halo: false});
+  const ratio = Math.round(1000 / (s * 420 / cw) / 10) * 10;
+  y += 24 * u; side(`مقياس تقريبي 1:${ratio} عند الطباعة على ورق A3`, y, F(400, 9.5), '#455a64');
+  y += 15 * u; side('خط متقطع: عنصر مرفوع عن الأرض · أحمر: متداخل', y, F(400, 9.5), '#455a64');
+  y += 15 * u; side('X من جهة D1 و Y من جدار البوابات، لركن كل عنصر', y, F(400, 9.5), '#455a64');
+  txt(`${CREDIT.ar} · ${CREDIT.org}`, (m + sx0) / 2, ch - m / 2, {font: F(500, 9), color: '#607d8b', halo: false});
+  return cv;
+}
+function pdfFromJpeg(jpg, w, h) {
+  const PW = 1190.55, PH = 841.89, enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = p => { const b = typeof p === 'string' ? enc.encode(p) : p; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n${body}\nendobj\n`); };
+  push('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4] = len; push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); push(jpg); push('\nendstream\nendobj\n');
+  const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`; obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  obj(6, `<< /Title (Warehouse plan) /Author (${CREDIT.en}) /Creator (Warehouse planner) >>`);
+  const xref = len; let tb = 'xref\n0 7\n0000000000 65535 f \n'; for (let n = 1; n <= 6; n++) tb += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+  push(tb + `trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type: 'application/pdf'});
+}
+async function busy(btn, fn) {
+  const all = document.querySelectorAll('#exp button'); all.forEach(b => { b.disabled = true; });
+  toast('جاري تجهيز الملف…');
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; await new Promise(r => setTimeout(r, 30)); await fn(); }
+  catch (e) { toast('ما قدرت أجهز الملف. جرّب مرة ثانية.'); }
+  finally { all.forEach(b => { b.disabled = false; }); }
+}
+$('#xDxf').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const bytes = new TextEncoder().encode(buildDxf($('#dxfU').value === 'mm')), dl = await dlP;
+  if (dl) await saveFile(fname('zip'), zip1(fname('dxf'), bytes)); else await saveFile(fname('dxf'), new Blob([bytes], {type: 'application/dxf'}));
+}));
+$('#x2d').addEventListener('click', e => busy(e.currentTarget, async () => { const b = await toBlob(draw2D(2800, 1980), 'image/png'); if (b) await saveFile(fname('png').replace('plan-', 'plan-2d-'), b); }));
+$('#xPdf').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const cv = draw2D(4200, 2970), b = await toBlob(cv, 'image/jpeg', 0.9);
+  if (b) await saveFile(fname('pdf'), pdfFromJpeg(new Uint8Array(await b.arrayBuffer()), cv.width, cv.height));
+}));
+$('#xPng').addEventListener('click', e => busy(e.currentTarget, async () => {
+  scaleTags(); renderer.render(scene, cam());
+  const w = canvas.width, h = canvas.height, band = Math.round(Math.max(30, w / 45)), c = document.createElement('canvas'); c.width = w; c.height = h + band;
+  const x = c.getContext('2d'); x.drawImage(canvas, 0, 0); x.fillStyle = '#1b2024'; x.fillRect(0, h, w, band);
+  x.font = `600 ${Math.round(band * 0.42)}px ${FONT}`; x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.textAlign = 'right';
+  x.fillText(`${CREDIT.ar} · ${CREDIT.org}`, w - band * 0.5, h + band / 2);
+  const b = await toBlob(c, 'image/png'); if (b) await saveFile(fname('png').replace('plan-', 'view-'), b);
+}));
+dlP.then(dl => { if (dl) $('#xNote').textContent += ' داخل Claude ينزل ملف AutoCAD مضغوط ZIP وفيه ملف DXF.'; });
 $('#iJson').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const j = JSON.parse(await f.text()), list = sane(Array.isArray(j) ? j : j.items);
     if (!list) throw new Error('bad');
-    items = list; sel = null; if (j.name) $('#pName').value = String(j.name).slice(0, 60); planId = null;
+    items = list; setSel([]); if (j.name) $('#pName').value = String(j.name).slice(0, 60); planId = null;
     syncAll(); commit(); toast(`انفتح الملف: ${list.length} عنصر`, {t: 'تراجع', f: undo});
   } catch (_) { toast('الملف هذا ما هو مخطط صالح. اختر ملف JSON صدّرته من هنا.'); }
 });
@@ -2274,7 +2745,7 @@ $('#plans').addEventListener('click', async e => {
   if (o) {
     const p = plans.find(x => x.id === o.dataset.open); const list = p && sane(JSON.parse(JSON.stringify(p.items || [])));
     if (!list) { toast('ما قدرت أفتح هذا المخطط.'); return; }
-    items = list; sel = null; planId = p.id; $('#pName').value = p.name || ''; syncAll(); commit(); renderPlans();
+    items = list; setSel([]); planId = p.id; $('#pName').value = p.name || ''; syncAll(); commit(); renderPlans();
     toast(`انفتح «${p.name || 'مخطط'}»`, {t: 'تراجع', f: undo});
   }
   if (d) {
@@ -2327,16 +2798,19 @@ addEventListener('keydown', e => {
   if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
   if (mod && e.code === 'KeyD') { e.preventDefault(); dup(); return; }
+  if (mod && e.code === 'KeyA') { e.preventDefault(); if (items.length) selectMany(items.map(i => i.id)); return; }
   if (mod) return;
-  if (e.key === 'Escape') { if (meas.on) toggleMeasure(false); else select(null, false); return; }
-  if (e.code === 'KeyM') { toggleMeasure(); return; }
-  const it = byId(sel); if (!it) return;
-  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(it.id); return; }
+  if (e.key === 'Escape') { if (meas.on) toggleMeasure(false); else if (multiMode && !selIds.size) setMulti(false); else select(null, false); return; }
+  if (e.code === 'KeyM') { toggleMeasure(); if (meas.on) setMulti(false); return; }
+  const g = selItems(); if (!g.length) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delIds(g.map(i => i.id)); return; }
   if (e.code === 'KeyR') { rotate90(); return; }
   const d = arrowDir(e.key);
-  if (d && !it.lk) {
-    e.preventDefault(); const st = (snap || 0.01) * (e.shiftKey ? 10 : 1);
-    shiftRiders(riders(it), d[0] * st, d[1] * st); it.x = r4(it.x + d[0] * st); it.y = r4(it.y + d[1] * st); place(it); recheck(); buildClr(); updSelUI(); shadowDirty();
+  if (d) {
+    e.preventDefault();
+    if (g.some(i => i.lk)) { toast('فيه عنصر مقفول ضمن المحدد. شيل القفل أول.'); return; }
+    const st = (snap || 0.01) * (e.shiftKey ? 10 : 1);
+    moveSel(d[0] * st, d[1] * st); recheck(); buildClr(); updSelUI(); shadowDirty();
     clearTimeout(nudgeT); nudgeT = setTimeout(() => { renderList(); commit(); }, 400);
   }
 });
