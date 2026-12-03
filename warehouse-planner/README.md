@@ -5,7 +5,7 @@ Open it in any desktop browser; it works offline because three.js r147 (MIT) and
 
 - Add racks, shelving, pallets, boxes, containers, cabins, tanks, partitions, floor zones, a forklift or a custom box by exact length, width and height (metres or centimetres).
 - Forklift aisles are items too: add, move, resize, rotate or delete them. Plans saved before this change get the two original aisles (D3 3.90 m and the 1 m middle aisle) added back.
-- Ready-made plan (Save tab): the original solar stock, 217 stacks / 427 pallets by model, back in Section 2 as movable items, and 15 pallet racks (2.70 m bays, 1.10 deep, 6 m, 4 levels) in Section 4 along the column lines. New visitors open it by default.
+- Ready-made plan (Save tab), taken from the earlier AutoCAD planning session: the solar stock (217 stacks / 427 pallets) in Section 2, the American line pieces marked as present in the Excel (15 items, 41 pieces, named with their Excel number) in Section 4 on both sides of a 3.50 m forklift aisle, the 8 racks (3.50 x 1.30 m) along the D3 aisle, and the D3 loading area at 6 x 6 m. New visitors open it by default.
 - Group edits: select all items of a kind and give them one size; Excel (CSV) export of every item with its number, size, corner position and section.
 - Custom objects, cartons and tanks can sit on a pallet (1.20 x 1.00, 1.20 x 0.80, 1.10 x 1.10 or sized to the object), or be placed on the nearest empty pallet in the plan.
 - Position is the item's corner: X from the D1 end wall, Y from the doors wall. Leave X/Y empty to drop it into the nearest free spot.
